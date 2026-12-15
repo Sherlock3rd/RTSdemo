@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>松风原 · 前线工程</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="game" class="setup">
+<canvas id="world" aria-label="可缩放旋转的霜河谷战场"></canvas><div id="vignette"></div>
+<canvas id="marks"></canvas>
+<header>
+<div class="brand"><svg viewBox="0 0 42 48" aria-hidden="true"><path fill="#e5c383" d="M2 5L21 1L40 5V26Q39 37 21 47Q3 37 2 26Z"/><path fill="#132635" d="M21 7L9 25L15 23L7 34H18V41H24V34H35L27 23L33 25Z"/></svg><div>霜河谷<small>FROSTVALE</small></div></div>
+<div class="lobby sub">松风原　 /　前线工程　 5 V 5</div>
+<div class="battle score" title="占旗先得 180 分获胜">
+<div class="team blue"><b id="score0">0</b><div><span id="force0"></span><i><em id="bar0"></em></i></div></div>
+<div id="objectives"></div>
+<div class="team red"><div><span id="force1"></span><i><em id="bar1"></em></i></div><b id="score1">0</b></div>
+</div>
+<div class="tools"><button id="sound" title="提示音开关">声音 关</button><button id="help">玩法</button><button class="battle" id="leave">重编</button></div>
+</header>
+<section class="lobby card" id="draft">
+<div class="row headline"><div><small class="eyebrow">霜狼领主　 /　蓝盟前军</small><h1>出征编队</h1></div><div class="capacity"><strong id="used">60</strong> / 60 人</div></div>
+<div id="budget"></div>
+<div class="row"><span class="muted">快速编队</span><button id="even">均分兵力</button></div>
+<div class="tabs" id="presets"></div>
+<div class="row"><h3>出征队列</h3><small id="reserve"></small></div>
+<div id="queue"></div>
+<div id="edit">
+<div class="row"><label id="sizeRule" for="amount">每队至少 20 人</label><div class="amount"><button id="less">−</button><input type="number" id="amount" min="20" max="60" aria-label="本队人数"><button id="more">＋</button></div></div>
+<input type="range" id="slider" min="20" max="60" value="28" aria-label="调整本队兵力">
+<div class="tabs" id="types"></div>
+<div class="row"><h3 id="modeHead">进攻战术</h3><small id="expense"></small></div>
+<div class="tabs" id="modes"></div><div id="explain"></div>
+</div>
+<div class="row"><label for="scenario">战况</label><select id="scenario"><option>五点争夺</option><option>北线争夺</option><option>南林驰援</option></select></div>
+<div id="compactMatch"></div><div id="deployRow"><button id="reroll" title="更换双方战略和领主分工">换一局 ↻</button><button class="primary" id="start">进入战场　→</button></div>
+</section>
+<div class="lobby quest card"><small class="eyebrow" id="campaign"></small><h2>松风原</h2><canvas id="scout" width="760" height="428"></canvas>
+<div class="legend"><span>▲ 山脊挡箭</span><span>≈ 湖泊禁行</span><span>♣ 林地减速</span></div>
+<div class="matchup"><span class="blue" id="blueStyle"></span><b>VS</b><span class="red" id="redStyle"></span></div><div class="row"><b id="missionName"></b><span id="stars"></span></div><p id="mission"></p><p id="intel"></p><small>你与 4 名 AI 队友　·　对阵 5 名 AI</small></div>
+<div class="lobby preview"><div id="previewText"></div><small>出营后由 AI 指挥，随时可接管自己的队伍</small></div>
+<section class="battle card" id="squadBoard">
+<div class="row"><h3 id="ownStyle"></h3><span class="badge" id="chief">AI</span></div>
+<strong id="directive"></strong><p id="reason"></p>
+<div id="allies"></div>
+<div class="row economy"><span>联盟建材</span><b id="stock"></b></div>
+<div id="builds"></div><small id="materialHint"></small>
+</section>
+<section class="battle card" id="fieldBoard">
+<div class="row" id="timebar"><time id="clock"></time><button id="play">暂停</button><button id="speed">1×</button><button id="step" title="暂停后前进半秒">＋½</button></div>
+<div class="row"><small id="rivalStyle"></small><button id="intelToggle" aria-expanded="false">战报 ▾</button></div>
+<div id="intelTools" class="row"><button id="lords" title="N 切换领主名显示">领主 · 自动</button><button id="inspect" title="B 查看单兵行为树">单兵树 B</button></div>
+<div id="observer" hidden>
+<div class="row"><b id="who"></b><button id="dismiss" aria-label="关闭单兵观察">×</button></div>
+<div id="vital"></div><div id="personal"></div><div id="nodes"></div><strong id="leaf"></strong>
+<div id="why"></div><div id="target"></div><div id="trace"></div>
+<div class="row"><button id="prev" aria-label="上一名">‹</button><button id="lock">跟拍此人</button><button id="next" aria-label="下一名">›</button></div>
+</div>
+<div id="workInfo" hidden></div><div id="logBook" hidden><div id="opponents"></div><div id="news"></div></div><div class="row"><h3>请求集结</h3><small id="cool"></small></div>
+<div id="rally"></div>
+<div id="questStatus"></div><div id="gains"></div>
+</section>
+<section class="battle" id="commandBar">
+<div id="brief"><button id="intent" title="定位指挥目标"></button><button id="commandToggle" aria-expanded="false">指挥 C</button></div>
+<div id="commandPanel" hidden>
+<div class="row"><b>主攻目标</b><small>选择一个据点 · AI 协调队友</small></div>
+<div id="matrix"></div>
+<p id="pointRule"></p>
+<div class="row"><b>当前去向</b><small>手动队保留原令</small></div>
+<div id="responders"></div>
+<div class="row"><button id="release">交回 AI</button><button id="closeOrder">取消</button><button id="issue" class="primary">发布军令 · 60 秒</button></div>
+</div></section>
+<div class="battle" id="flash"></div>
+<section class="battle card" id="radar"><canvas id="mini" width="440" height="272" title="点击小地图定位"></canvas>
+<div class="row" id="camera"><button id="out">−</button><button id="in">＋</button><button id="fit">全图</button><button id="follow">跟拍</button></div></section>
+<section class="battle" id="prompt" hidden><strong id="verb"></strong><span id="instruction"></span><button id="cancelAim">取消 Esc</button></section>
+<section class="battle" id="plans"><span id="pressure"></span></section>
+<footer class="battle">
+<div id="mine"></div>
+<div class="options"><div class="row"><strong id="orderTitle"></strong><span id="orderState"></span></div><div id="actions"></div><small id="detail"></small></div>
+<div class="direct">
+<button id="aim"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="3"/><path d="M16 1v9m0 12v9M1 16h9m12 0h9"/></svg><b>选目标</b><kbd>T</kbd><small>追击 / 争点</small></button>
+<button id="move"><svg viewBox="0 0 32 32"><path d="M6 28 15 3l11 25-11-6zM15 22V11"/></svg><b id="moveName">行军</b><kbd>M</kbd><small id="moveHint">地面 / 驻留</small></button>
+<button id="regroup" title="暂时收拢 8 秒，冷却 30 秒">整队 R</button><button id="auto">交回 AI　Z</button></div>
+</footer>
+<dialog id="instructions"><h2>先编队，再看指挥</h2>
+<p>每位玩家至多 60 人，分成 1 至 3 支单兵种队伍。点队列中一行编辑。人数变化会优先使用留营人口，增加人数时可从其他队调入，每队至少 20 人，工程兵固定 20 人。三队各 20 人。相邻两队间隔 2.4 秒出营。</p>
+<h3>五点争夺 · 松风原</h3>
+<p>每局分别抽取双方战略、AI 领主风格和编队。整备时可换一局，结算后可重试原局或更换战略。两侧山脊和湖泊均禁止通行与施工，山脊还会遮挡弓箭和塔的直射。行军预览线显示可走路径，小队会按实际接敌情况调整。</p>
+<p>王冠丘控制中路，两侧粮仓加快建材供给。北夺风车坡，南取白松林，可绕开中场得分。深绿林地内骑兵移速降低 30%，所有单位受到的弓箭伤害降低 25%。</p>
+<p>AI 每 30 秒复核一次主攻目标。按 C 选择主攻点，点发布军令后生效 60 秒。金色箭头指向主攻，蓝色虚线为其他任务。左侧看每位领主的去向和到位情况。点顶部军令定位主攻。右侧集结向 AI 建议 30 秒主攻方向。</p>
+<p>1、2、3 或底部队卡选队。按 T 选目标，再点敌军或据点，也可点顶部据点名。按 M 点地行军，右键地面可直接行军。行军时按指定位置前进，到位后驻留自卫。按 Esc 取消选点，Z 恢复跟令。护卫可守点，工程用 M 选址。</p>
+<h3>分兵、区域护卫与士气</h3>
+<p>队内自行分兵。地图仅显示指挥目标和队伍层行动。骑兵冲阵保持一队，临敌提速。护卫请右键点地定防区，哨组会拦截圈内敌人并回防。</p>
+<p>队卡显示队伍士气。个人受到集中伤亡、失血、背击和多面压力时逐步动摇，身边友军减缓压力增长。压力达到上限会向远离威胁的方向逃，白旗表示正在撤离。连续 2 秒至少 70% 幸存者逃离，或士气不高于 22 且至少 40% 逃离，全队被击溃。个人至少退 6 秒，全队至少退 10 秒，安全并恢复士气才归队。</p>
+<p>发现多人动摇时按 R 让队伍向后整队 8 秒，暂时退出争旗，冷却 30 秒。整队期间仍可能被击溃，被击溃后无法强制召回。B 查看个人士气和行动原因。</p>
+<h3>绕后与单兵观察</h3>
+<p>选「绕后队」，看二队同时正面牵制、从侧面绕行。选目标时按战术绕行，直接行军会停止绕行。北、南按小地图方向判断。</p>
+<p>你是蓝盟领主霜狼。鼠标悬停可看个人名字。远景按领主合并名牌，近景逐人显示名字和生命条。N 切换自动、逐人和隐藏。点任意士兵看其个人行为树，B 查看所选队的士兵。用左右箭头按钮切换同队成员，点「跟拍此人」近看。观察他人不会取得控制权。</p>
+<h3>工程队与伤员</h3>
+<p>选择「工程营」同时体验三类设施。点自己建筑上的血条或按 1、2、3 选队。蓝盟绿条、赤盟红条。下方显示在岗人数、进度和护卫。选中设施可查看覆盖圈。</p>
+<p>防御塔耐久 800，驻塔工程兵维持守备。射程 19，敌军离开塔区后，范围内的溃兵加快恢复士气。</p>
+<p>投石车耐久 150，射程 14–74。按 M 一键转场，先拆解后移动，到达自动部署。也可单点拆解，收起后按 M 移动，再点原地部署。满员拆解 5 秒、部署 12 秒。人员减少时，移动、拆建和装填都会变慢。</p>
+<p>医疗站耐久 420，15 内安全时治疗友军。可用人员对半分，奇数时站内多一人。外勤可单人拖回，或用车一次接回 2–3 人。按 M 在 42 内指定优先区，按 Z 交回 AI。救援圈外的伤员无法接应。</p>
+<p>工程兵没有进攻战术。开工前可改变建筑或落点。每支工程队建造并值守一座设施。全盟初始 160 建材，每秒获得 1，每个有效点额外提供 1，粮仓再加 1。医疗站从工程队派人救回盟友，防御塔守护并攻击，投石车瞄准密集区域。点「选址」预览，须在营地 40 或己方节点 27 内，避开旗点 12 及设施 7 以内。塔和投石车须有工程兵在场。敌步骑靠近设施 5 以内会破坏耐久。降到零停用，撤敌 5 秒后在场工程兵自动抢修，修到 40% 恢复运作。倒地 14 秒后无人接应就退场。</p><p>设施建成后，点左侧对应按钮消耗 30 建材补给 12 秒，三类设施分别加派救护、扩大守护范围、加快支援。全盟每 20 秒可补给一次。建材与新工程共享。</p>
+<h3>镜头和胜负</h3>
+<p>左键拖动或 WASD 平移，滚轮缩放，按住右键拖动或 Q / E 旋转。双击队卡跟拍，空格暂停，0 回全图。旗圈内作战人员更多的一方推进占领。每个有效点每秒 0.5 分。稳定控制 6 秒后，王冠丘连任一粮仓每秒额外 0.5 分，南北两翼齐控每秒额外 1 分。圈内人数落后即中断该点收益。先到 180 分获胜，300 秒时比积分，再比在场及待出营人数。</p>
+<p>战功星分别奖励取胜、完成战况目标，以及本人 10 人同时站在己方旗内或经本人医疗站救回 5 人。最佳记录保存在此浏览器。</p>
+<form method="dialog"><button class="primary">明白了</button></form></dialog>
+<dialog id="confirm"><h2>返回出征准备？</h2><p>保留你的编队，当前未结束的战斗会重置。</p><div class="row"><button id="back">继续战斗</button><button class="primary" id="exit">重新编队</button></div></dialog>
+<dialog id="finish"><small class="eyebrow">霜河谷　 /　 会战纪要</small><h2 id="result"></h2><div id="medals"></div><div id="report"></div><div class="row"><button id="retry">重试原局</button><button id="rematch">随机再战</button><button id="replan" class="primary">调整编队</button></div></dialog>
+</main>
+<script src="vendor/three.min.js"></script><script src="terrain.js"></script><script src="strategy.js"></script><script src="squads.js"></script><script src="front.js"></script><script src="support.js"></script><script src="model.js"></script><script src="models.js"></script><script src="scene.js"></script><script src="field2d.js"></script><script src="command-ui.js"></script><script src="formation-ui.js"></script><script src="observer.js"></script><script src="map-ui.js"></script><script src="support-ui.js"></script><script src="app.js"></script>
+</body></html>
