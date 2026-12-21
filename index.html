@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:,"><title>松风原 · 前线工程</title><style>
+<link rel="icon" href="data:,"><title>松风原 · 三军会战</title><style>
 *{box-sizing:border-box}
 :root{--ink:#0c1b26;--paper:#fff5db;--gold:#efc886;--blue:#86d6ff;--red:#ff9d85;--sub:#b3c2c9;--line:#ffffff26;color-scheme:dark}
 body{margin:0;background:#0e202f;color:var(--paper);font:14px "Microsoft YaHei UI","Microsoft YaHei",sans-serif;user-select:none;font-variant-numeric:tabular-nums}
@@ -454,7 +454,7 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 <canvas id="marks"></canvas>
 <header>
 <div class="brand"><svg viewBox="0 0 42 48" aria-hidden="true"><path fill="#e5c383" d="M2 5L21 1L40 5V26Q39 37 21 47Q3 37 2 26Z"/><path fill="#132635" d="M21 7L9 25L15 23L7 34H18V41H24V34H35L27 23L33 25Z"/></svg><div>霜河谷<small>FROSTVALE</small></div></div>
-<div class="lobby sub">松风原　 /　前线工程　 5 V 5</div>
+<div class="lobby sub">松风原　 /　三军会战　 5 V 5</div>
 <div class="battle score" title="占旗先得 180 分获胜">
 <div class="team blue"><b id="score0">0</b><div><span id="force0"></span><i><em id="bar0"></em></i></div></div>
 <div id="objectives"></div>
@@ -473,7 +473,7 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 <div class="row"><label id="sizeRule" for="amount">每队至少 20 人</label><div class="amount"><button id="less">−</button><input type="number" id="amount" min="20" max="60" aria-label="本队人数"><button id="more">＋</button></div></div>
 <input type="range" id="slider" min="20" max="60" value="28" aria-label="调整本队兵力">
 <div class="tabs" id="types"></div>
-<div class="row"><h3 id="modeHead">进攻战术</h3><small id="expense"></small></div>
+<div class="row"><h3 id="modeHead">交战战法</h3><small id="expense"></small></div>
 <div class="tabs" id="modes"></div><div id="explain"></div>
 </div>
 <div class="row"><label for="scenario">战况</label><select id="scenario"><option>五点争夺</option><option>北线争夺</option><option>南林驰援</option></select></div>
@@ -533,20 +533,21 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 <p>每局分别抽取双方战略、AI 领主风格和编队。整备时可换一局，结算后可重试原局或更换战略。两侧山脊和湖泊均禁止通行与施工，山脊还会遮挡弓箭和塔的直射。行军预览线显示可走路径，小队会按实际接敌情况调整。</p>
 <p>王冠丘控制中路，两侧粮仓加快建材供给。北夺风车坡，南取白松林，可绕开中场得分。深绿林地内骑兵移速降低 30%，所有单位受到的弓箭伤害降低 25%。</p>
 <p>AI 每 30 秒复核一次主攻目标。按 C 选择主攻点，点发布军令后生效 60 秒。金色箭头指向主攻，蓝色虚线为其他任务。左侧看每位领主的去向和到位情况。点顶部军令定位主攻。右侧集结向 AI 建议 30 秒主攻方向。</p>
-<p>1、2、3 或底部队卡选队。按 T 选目标，再点敌军或据点，也可点顶部据点名。按 M 点地行军，右键地面可直接行军。行军时按指定位置前进，到位后驻留自卫。按 Esc 取消选点，Z 恢复跟令。护卫可守点，工程用 M 选址。</p>
+<p>1、2、3 或底部队卡选队。右键点敌兵或红色吸附圈追击敌队，右键空地行军，右拖转动镜头。按 T 点敌军或旗圈，按 M 强制选地。防守战法点敌时围绕敌人当前位置设防，点地改防区。工程队用 M 选址。Esc 取消，Z 交回 AI。</p>
 <h3>分兵、区域护卫与士气</h3>
-<p>队内自行分兵。地图仅显示指挥目标和队伍层行动。骑兵冲阵保持一队，临敌提速。护卫请右键点地定防区，哨组会拦截圈内敌人并回防。</p>
+<p>步兵区域驻守会分组巡逻，盾阵接敌后速度降至 40%，全伤减半，突击背击翻倍。骑兵区域驱离会把敌人逼出防区，冲锋需列队和跑程，背冲可撞飞破阵，游击分组接战再退。弓兵齐射列阵后每 3 秒一轮，散射各自选敌，突击换剑近战。</p>
+<p>默认常规行军。4 秒内承伤达当前兵力总生命的 14% 或被骑兵背冲，队伍显示橙色虚圈，进入溃散阵型，失去协同加成。按 M 撤到安全位置，连续脱战 6 秒自动重整。士气击溃会强制逃离。</p>
 <p>队卡显示队伍士气。个人受到集中伤亡、失血、背击和多面压力时逐步动摇，身边友军减缓压力增长。压力达到上限会向远离威胁的方向逃，白旗表示正在撤离。连续 2 秒至少 70% 幸存者逃离，或士气不高于 22 且至少 40% 逃离，全队被击溃。个人至少退 6 秒，全队至少退 10 秒，安全并恢复士气才归队。</p>
 <p>发现多人动摇时按 R 让队伍向后整队 8 秒，暂时退出争旗，冷却 30 秒。整队期间仍可能被击溃，被击溃后无法强制召回。B 查看个人士气和行动原因。</p>
-<h3>绕后与单兵观察</h3>
-<p>选「绕后队」，看二队同时正面牵制、从侧面绕行。选目标时按战术绕行，直接行军会停止绕行。北、南按小地图方向判断。</p>
+<h3>侧后突击与单兵观察</h3>
+<p>试试「三军协同」。用一队盾阵保护三队弓兵，二队按 M 绕到敌侧后，再右键点敌人发动冲锋。金圈表示正在列队或突进。</p>
 <p>你是蓝盟领主霜狼。鼠标悬停可看个人名字。远景按领主合并名牌，近景逐人显示名字和生命条。N 切换自动、逐人和隐藏。点任意士兵看其个人行为树，B 查看所选队的士兵。用左右箭头按钮切换同队成员，点「跟拍此人」近看。观察他人不会取得控制权。</p>
 <h3>工程队与伤员</h3>
 <p>选择「工程营」同时体验三类设施。点自己建筑上的血条或按 1、2、3 选队。蓝盟绿条、赤盟红条。下方显示在岗人数、进度和护卫。选中设施可查看覆盖圈。</p>
 <p>防御塔耐久 800，驻塔工程兵维持守备。射程 19，敌军离开塔区后，范围内的溃兵加快恢复士气。</p>
 <p>投石车耐久 150，射程 14–74。按 M 一键转场，先拆解后移动，到达自动部署。也可单点拆解，收起后按 M 移动，再点原地部署。满员拆解 5 秒、部署 12 秒。人员减少时，移动、拆建和装填都会变慢。</p>
 <p>医疗站耐久 420，15 内安全时治疗友军。可用人员对半分，奇数时站内多一人。外勤可单人拖回，或用车一次接回 2–3 人。按 M 在 42 内指定优先区，按 Z 交回 AI。救援圈外的伤员无法接应。</p>
-<p>工程兵没有进攻战术。开工前可改变建筑或落点。每支工程队建造并值守一座设施。全盟初始 160 建材，每秒获得 1，每个有效点额外提供 1，粮仓再加 1。医疗站从工程队派人救回盟友，防御塔守护并攻击，投石车瞄准密集区域。点「选址」预览，须在营地 40 或己方节点 27 内，避开旗点 12 及设施 7 以内。塔和投石车须有工程兵在场。敌步骑靠近设施 5 以内会破坏耐久。降到零停用，撤敌 5 秒后在场工程兵自动抢修，修到 40% 恢复运作。倒地 14 秒后无人接应就退场。</p><p>设施建成后，点左侧对应按钮消耗 30 建材补给 12 秒，三类设施分别加派救护、扩大守护范围、加快支援。全盟每 20 秒可补给一次。建材与新工程共享。</p>
+<p>工程兵没有交战战法。开工前可改变建筑或落点。每支工程队建造并值守一座设施。全盟初始 160 建材，每秒获得 1，每个有效点额外提供 1，粮仓再加 1。医疗站从工程队派人救回盟友，防御塔守护并攻击，投石车瞄准密集区域。点「选址」预览，须在营地 40 或己方节点 27 内，避开旗点 12 及设施 7 以内。塔和投石车须有工程兵在场。敌步骑靠近设施 5 以内会破坏耐久。降到零停用，撤敌 5 秒后在场工程兵自动抢修，修到 40% 恢复运作。倒地 14 秒后无人接应就退场。</p><p>设施建成后，点左侧对应按钮消耗 30 建材补给 12 秒，三类设施分别加派救护、扩大守护范围、加快支援。全盟每 20 秒可补给一次。建材与新工程共享。</p>
 <h3>镜头和胜负</h3>
 <p>左键拖动或 WASD 平移，滚轮缩放，按住右键拖动或 Q / E 旋转。双击队卡跟拍，空格暂停，0 回全图。旗圈内作战人员更多的一方推进占领。每个有效点每秒 0.5 分。稳定控制 6 秒后，王冠丘连任一粮仓每秒额外 0.5 分，南北两翼齐控每秒额外 1 分。圈内人数落后即中断该点收益。先到 180 分获胜，300 秒时比积分，再比在场及待出营人数。</p>
 <p>战功星分别奖励取胜、完成战况目标，以及本人 10 人同时站在己方旗内或经本人医疗站救回 5 人。最佳记录保存在此浏览器。</p>
@@ -693,8 +694,7 @@ function createStrategy(dist){
     }))};
   }
   function tactic(p,role){
-    const f=p.flank?3:1;
-    return [[1,4,2],[0,5,5],[2,0,1],[5,5,0],[p.flank?4:3,f,p.flank?4:3]][p.type][role];
+    return [[1,1,2],[2,2,0],[1,0,1],[0,2,0],[p.flank?1:0,p.flank?1:0,1]][p.type][role];
   }
   function lineup(team,n,roster,scenario){
     const p=team.profiles[n];
@@ -708,9 +708,10 @@ function createStrategy(dist){
     const p=g.p.profile,k=tactic(p,g.role);
     if(s.tick===0)return k;
     const enemies=s.teams[1-g.side].groups.filter(v=>v.alive&&v.role<3&&dist(v,node)<23);
-    if(g.role===1&&enemies.some(v=>v.role===2)&&p.type!==1)return 5;
-    if(g.role!==1&&enemies.some(v=>v.role===1)&&p.type!==0)return 5;
-    if(node.owner===g.side&&p.type!==2)return [0,0,2][g.role];
+    if(g.role===2&&enemies.some(v=>dist(v,g)<6))return 2;
+    if(node.owner===g.side&&p.type!==2)return [2,2,0][g.role];
+    if(g.role===1&&enemies.some(v=>v.role===2))return 1;
+    if(g.role===0&&enemies.some(v=>v.role===1))return 0;
     return k;
   }
   function priority(s,t,f){
@@ -725,7 +726,7 @@ function createStrategy(dist){
     return (s.tick===0?tilt:tilt*.47)+t.profiles[0].bias[id]*.65+(pushed&&id===home?15:0);
   }
   function available(p){
-    return p.groups.some(g=>g.role!==3&&g.alive&&!g.manual&&!g.guardPoint&&!g.broken&&!g.regroup);
+    return p.groups.some(g=>g.role!==3&&g.alive&&!g.manual&&!(g.guardPoint&&!p.id)&&!g.broken&&!g.regroup);
   }
   function assign(s,t,main){
     const home=3+t.side,enemy=4-t.side,ours=s.flags[home];
@@ -760,10 +761,10 @@ if(typeof module!=="undefined")module.exports=createStrategy;
 
 </script><script>
 // 小队与个人共用固定步长时钟。小队坐标是队形参考点，态势感知使用真实存活者的中心。
-function createFieldAI({terrain,inWood,dist,dot,shift,sign,clamp,speed,maxHp,flank,log,setPhase,walk,freePatient,find}){
+function createFieldAI({terrain,inWood,dist,dot,shift,sign,clamp,speed,maxHp,log,setPhase,walk,freePatient,find}){
 const radius=15,rate=.55;
-const guard=g=>g.role===1&&g.mode===2;
-const charge=g=>g.role===1&&g.mode===4;
+const guard=g=>g.role<2&&g.mode===2;
+const charge=g=>g.role===1&&g.mode===1;
 const ready=u=>u.hp>0&&!u.flee&&!u.g.broken&&!u.g.regroup;
 function center(list,base,active=true){
   let x=0,z=0,n=0;
@@ -782,29 +783,30 @@ function organize(g){
     people.forEach((u,i)=>{u.section=q;u.slot=i;u.target=null;});
     return q;
   });
-  if(!prev){g.morale=90;g.losses=[];g.broken=false;g.regroup=0;g.rallyAt=0;g.breakTime=0;g.fleeing=0;g.rear=0;g.recent=0;
+  if(!prev){g.scattered=false;g.quiet=g.strain=g.disruptions=g.reformed=g.runs=0;g.wounds=[];g.morale=90;g.losses=[];g.broken=false;g.regroup=0;g.rallyAt=0;g.breakTime=0;g.fleeing=0;g.rear=0;g.recent=0;
     g.breaks=0;g.panicCount=0;g.rallies=0;g.burst=0;g.burstReady=0;
     for(const u of g.units){
       u.stress=0;u.support=0;u.foes=0;u.stressor="平稳";u.morale=90;u.resolve=(u.id*13+8)%17-8;u.flee=0;u.panic=0;u.facing=g.direction;
       u.rearUntil=0;u.shock=0;u.backHit=0;u.calm=0;u.safe=0;
     }
   }
-  g.burst=0;
+  g.burst=g.formAt=g.volley=0;g.active=g.fireNow=false;
 }
 function reset(g){
   if(!g.sections)return;
+  g.formAt=g.burst=g.volley=0;g.fireNow=false;
   for(const q of g.sections){
-    q.detour=q.enemy=q.focus=q.route=null;q.next=0;q.until=0;q.goal=g.goal;q.task="重派";q.recover=null;q.phase="集结";
-    for(const u of q.units){u.target=null;u.detour=null;}
+    q.detour=q.enemy=q.focus=q.route=null;q.next=0;q.until=0;q.goal=g.goal;q.task="重派";q.withdraw=null;q.phase="集结";
+    for(const u of q.units){u.target=null;u.detour=null;u.rest=0;}
   }
   if(guard(g))g.guardPoint=dot(g.goal.x,g.goal.z);
 }
-function sense(s,q,range,prefer,area=null){
+function sense(s,q,range,prefer,area=null,claimed=null){
   let best=null,cost=Infinity;
   for(const v of s.teams[1-q.side].units){
     if(!v.out||!v.hp||v.flee||v.g.broken)continue;
     const x=v.x-q.actual.x,z=v.z-q.actual.z,d=x*x+z*z;
-    if(d>range*range||area&&dist(v,area)>radius)continue;
+    if(d>range*range||claimed?.has(v.g)||area&&dist(v,area)>radius)continue;
     const score=d+(q.g.enemy===v.g?-range*range*2:0)+(v===q.enemy?-18:0)+(prefer>=0&&v.role!==prefer?range*range:0);
     if(score<cost){best=v;cost=score;}
   }
@@ -815,85 +817,118 @@ function assign(q,task,phase,goal,enemy=null){
 }
 function patrol(s,g,parts){
   const a=g.guardPoint;
-  // 一处入侵只派最近的可用哨组，敌人离开即释放目标。
-  let best=null,cost=Infinity,target=null;
-  for(const q of parts){
-    const v=sense(s,q,30,-1,a);
-    if(!v)continue;
-    const d=dist(q.actual,v)-(q.task==="驱离"?4:0);
-    if(d<cost){cost=d;best=q;target=v;}
-  }
+  // 骑兵集中一个哨组驱离，步兵按各自的巡逻段就近拦截。
+  const notices=parts.map(q=>({q,v:sense(s,q,30,-1,a)})).filter(p=>p.v);
+  const cost=p=>dist(p.v,p.q.actual)-(p.q.task==="驱离"?4:0);
+  notices.sort((x,y)=>cost(x)-cost(y));
   parts.forEach((q,i)=>{
-    const offset=(i-(parts.length-1)/2)*Math.min(9,18/parts.length);
-    const post=shift(a,0,offset);q.post=post;
-    if(q===best)assign(q,"驱离","拦截",dot(target.x,target.z),target);
-    else assign(q,dist(q.actual,post)>3?"回哨":"留守","防区",post);
+    const theta=2*Math.PI*i/parts.length+s.tick*(g.role?.036:.019);
+    const post=terrain.open(shift(a,Math.round(Math.cos(theta)*70)/10,Math.round(Math.sin(theta)*70)/10));
+    q.post=post;
+    const v=g.role?(notices[0]?.q===q?notices[0].v:null):notices.find(p=>p.q===q)?.v;
+    if(v)assign(q,g.role?"驱离":"拦截","拦截",dot(v.x,v.z),v);
+    else assign(q,dist(q.actual,a)>10?"回哨":"巡逻","防区",post);
   });
 }
-function path(q,wing){
-  const g=q.g,d=sign(g.side),a=g.goal,arch=g.role===2;
-  const z=clamp(a.z+wing*(arch?15:19),-56,56);
-  const lead=dot(a.x-d*14,z);if((q.x-lead.x)*d>0)lead.x=q.x;
-  return {wing,origin:dot(a.x,a.z),idx:0,path:[lead,dot(a.x+d*(arch?5:18),z),shift(a,d*(arch?6:10),arch?wing*12:0)].map(terrain.open)};
+const ranged=g=>g.role===2&&g.mode!==2;
+const shield=g=>g.role===0&&g.mode===0&&!g.scattered&&g.active;
+const pace=(g,t)=>g.scattered?1:shield(g)?.4:g.burst>t?(charge(g)?1.95:1.6):1;
+const forced=g=>g.manual&&!g.node&&!g.enemy&&!g.guardPoint;
+function prepare(s,g,parts){
+  const t=s.tick;
+  const v=parts.map(q=>sense(s,q,ranged(g)?22:16,-1)).find(Boolean);
+  const assault=!g.role&&g.mode===1||g.role===2&&g.mode===2;
+  const nearGoal=dist(g,g.goal)<14;
+  g.active=!!v||nearGoal;g.contact=!!v;
+  if(g.scattered||g.regroup||g.broken){
+    g.burst=0;g.formAt=0;g.volley=0;return;
+  }
+  if(assault&&(forced(g)?nearGoal:g.active)&&t>=g.burstReady&&dist(g,g.goal)>3){
+    g.burst=t+25;g.burstReady=t+95;
+  }
+  if(charge(g)){
+    const q=parts[0],gap=v&&dist(v,q.actual);
+    if(forced(g)||!v||gap<4||t<g.burstReady)g.formAt=0;
+    else if(!g.formAt){
+      g.formAt=t;q.x=q.actual.x;q.z=q.actual.z;q.next=0;
+    }else if(t-g.formAt>=10&&q.units.filter(u=>ready(u)&&dist(u,q.actual)<9).length>=q.n*.6){
+      g.formAt=0;g.burst=t+23;g.burstReady=t+115;q.next=0;g.runs++;
+    }
+  }
+  if(ranged(g)&&g.mode===0){
+    g.fireNow=false;
+    const lines=parts.filter(q=>!q.escort);
+    const threat=lines.some(q=>sense(s,q,32,-1)&&q.units.some(u=>ready(u)&&u.out&&find(s,u,g.side,22)));
+    if(!threat||forced(g)&&!nearGoal){g.volley=0;return;}
+    if(!g.volley){
+      g.volley=t+12;
+      for(const q of lines){q.x=q.actual.x;q.z=q.actual.z;q.next=0;}
+    }
+    if(t>=g.volley){
+      g.fireNow=true;g.volley=t+30;
+    }
+  }
 }
 function think(s,q,parts){
   const g=q.g,dir=sign(g.side),a=g.goal,i=parts.indexOf(q),n=parts.length,r=g.role,k=g.mode;
-  const wing=flank(g),ranged=r===2,spot=q.actual;
-  const lane=(i-(n-1)/2)*(k===5&&!r?7:5.6);
-  const front=parts[0],offset=shift(a,0,lane);
-  const prefer=r===1&&k===5?2:k===5?1:-1;
-  const v=sense(s,q,ranged?23:prefer===2?18:12,prefer);
-  q.focus=null;
+  const spot=q.actual,offset=terrain.open(shift(a,0,(i-(n-1)/2)*(r===1?8:5.6)));
+  const v=sense(s,q,ranged(g)?22:13,-1);
   if(q.escort){
     const {at,job}=q.escort;
-    const intercept=sense(s,q,ranged?22:11,-1,at);
-    const goal=terrain.open(shift(at,dir*(ranged?-4:4),job==="护送"?-3:3));
-    return assign(q,job,intercept?"拦截":"护卫",intercept&&!ranged?dot(intercept.x,intercept.z):goal,intercept);
+    const intercept=sense(s,q,ranged(g)?22:11,-1,at);
+    const goal=terrain.open(shift(at,dir*(ranged(g)?-4:4),job==="护送"?-3:3));
+    return assign(q,job,intercept?"拦截":"护卫",intercept&&!ranged(g)?dot(intercept.x,intercept.z):goal,intercept);
   }
-  if(g.manual&&!g.node&&!g.enemy)return assign(q,"行军","行军",offset);
+  if(forced(g))return assign(q,"行军","行军",offset);
+  if(g.scattered)return assign(q,"溃散","自卫",offset);
   if(charge(g)){
-    if(v&&s.tick>=g.burstReady&&dist(spot,v)>4&&(v.x-spot.x)*dir>0){
-      g.burst=s.tick+23;g.burstReady=s.tick+115;
-    }
-    return assign(q,s.tick<g.burst?"冲阵":v?"接战":"直进","正面",a,v);
+    if(g.formAt)return assign(q,"整理阵型","列队",dot(q.x,q.z),v);
+    return assign(q,s.tick<g.burst?"冲锋":v?"接战":"直进","正面",v?dot(v.x,v.z):a,v);
   }
-  if(wing&&i===1){
-    const route=q.route??=path(q,wing);
-    if(route.idx<3&&dist(spot,route.path[route.idx])<2.6)route.idx++;
-    if(route.idx<3){
-      return assign(q,["外绕","穿越","切入"][route.idx],"机动",route.path[route.idx]);
-    }
-    const target=sense(s,q,16,2);
-    return assign(q,target?"夹击":"侧守","合击",target&&!ranged?dot(target.x,target.z):route.path[2],target);
+  if(r===1&&k===0){
+    if(q.withdraw&&s.tick<q.retreatAt)return;
+    if(q.withdraw&&s.tick<q.until)return assign(q,"回撤","游击",q.withdraw);
+    q.withdraw=null;
+    const claimed=new Set(parts.filter(p=>p!==q&&p.enemy).map(p=>p.enemy.g));
+    const foe=sense(s,q,19,-1,null,claimed)||v;
+    if(foe)return assign(q,"袭扰","游击",dot(foe.x,foe.z),foe);
   }
-  q.route=null;
-  if(ranged&&k===2)q.focus=sense(s,q,21,-1);
-  if(i>0&&q.n>=2&&q.wounded>q.n*.45&&v&&s.tick>=(q.reliefAt||0)){
-    q.until=s.tick+38;q.reliefAt=s.tick+145;q.recover=shift(spot,-dir*6,0);
+  if(ranged(g)&&!k&&g.volley)return assign(q,"齐射列阵","齐射",dot(q.x,q.z),v);
+  if(ranged(g)&&v)return assign(q,"散射","远射",dot(q.x,q.z),v);
+  return assign(q,shield(g)?"盾阵":g.burst>s.tick?"突击":v?"接敌":"接近","分进",offset,v);
+}
+function formation(s,g){
+  if(g.broken)return "击溃";
+  if(g.scattered)return "溃散阵型";
+  if(g.regroup)return "整队";
+  if(g.formAt)return "整理阵型";
+  if(g.burst>s.tick)return charge(g)?"冲锋":"突击";
+  if(shield(g))return "盾阵";
+  if(g.volley)return g.fireNow?"放箭":"齐射列阵";
+  if(g.guardPoint&&dist(g,g.guardPoint)<18)return g.sections.some(q=>q.enemy)?"拦截":"巡逻";
+  if(!forced(g)&&g.contact&&g.role!==3)return g.role===1&&!g.mode?"游击":ranged(g)?g.mode?"散射":"齐射列阵":"接战";
+  return "常规行军";
+}
+function cohesion(s,g){
+  if(g.role===3||!g.alive)return;
+  const hurt=g.units.reduce((a,u)=>a+(u.taken||0),0);
+  if(hurt)g.wounds.push({t:s.tick,hurt});
+  while(g.wounds.length&&s.tick-g.wounds[0].t>=40)g.wounds.shift();
+  const ratio=g.wounds.reduce((a,v)=>a+v.hurt,0)/(maxHp[g.role]*g.alive);
+  g.strain=Math.min(1,ratio/.14);
+  if(!g.scattered&&(g.rearCharge||g.strain>=1)){
+    g.scattered=true;g.disruptions++;g.reason=g.rearCharge?"背冲":"密集受创";
+    g.burst=g.volley=g.formAt=0;g.quiet=0;g.active=false;
+    reset(g);log(s,g.name+" "+g.reason+" · 阵型溃散","破阵");
   }
-  if(q.recover&&s.tick<q.until)return assign(q,"撤换","恢复",q.recover);
-  q.recover=null;
-  if(ranged&&k===1&&v&&dist(v,spot)<11)return assign(q,"拉开","恢复",shift(spot,-dir*5,0),v);
-  if(i===0||n===1){
-    const dest=wing?a:offset;
-    return assign(q,v?(ranged?"掩护":"牵制"):"接近","正面",dest,v);
+  g.rearCharge=false;
+  if(!g.scattered)return;
+  const fighting=hurt||g.broken||g.units.some(u=>u.out&&u.hp&&(u.attack===s.tick||find(s,{x:u.x,z:u.z},g.side,7)));
+  g.quiet=fighting?0:g.quiet+1;
+  if(g.quiet>=60){
+    g.scattered=false;g.strain=0;g.wounds=[];g.reformed++;organize(g);
+    log(s,g.name+" 脱战重整","阵型");
   }
-  if(!wing&&i===1&&(!r&&k!==0&&k!==5||r===1||ranged&&k!==0)){
-    if(front.enemy?.hp&&!front.enemy.flee&&dist(front.actual,spot)<23){
-      const side=front.enemy.z>spot.z?-1:1;
-      if(q.task!=="侧移"&&q.task!=="夹击"){
-        q.turn=shift(front.actual,-dir*2,side*10);q.until=s.tick+45;
-      }
-      if(q.task!=="夹击"&&dist(q.turn,spot)>2.5&&s.tick<q.until)return assign(q,"侧移","机动",q.turn);
-      return assign(q,"夹击","合击",shift(front.enemy,ranged?-dir*12:dir*2,side*3),v||front.enemy);
-    }
-  }
-  if(i>=2){
-    const help=parts.slice(0,2).filter(p=>p.enemy?.hp).sort((a,b)=>b.wounded-a.wounded)[0];
-    if(help)return assign(q,"增援","支援",shift(help.actual,-dir*(ranged?4:1),i===2?4:-4),v);
-    if(!v)return assign(q,"策应","支援",shift(front.actual,-dir*6,i===2?5:-5));
-  }
-  return assign(q,v?(ranged?"掩护":prefer===1?"截骑":"接敌"):"展开","分进",offset,v);
 }
 function move(s,g){
   const sections=g.sections;
@@ -907,14 +942,15 @@ function move(s,g){
   }
   const parts=sections.filter(q=>q.n);
   if(!parts.length){setPhase(s,g,"溃逃");return;}
-  if(guard(g))patrol(s,g,parts);
+  prepare(s,g,parts);
+  if(guard(g)&&!g.scattered)patrol(s,g,parts);
   for(const q of parts){
-    if(!guard(g)&&(s.tick>=q.next||q.enemy&&!q.enemy.hp)){
+    if((!guard(g)||g.scattered)&&(s.tick>=q.next||q.enemy&&!q.enemy.hp||charge(g)||ranged(g)&&!g.mode||q.withdraw)){
       think(s,q,parts);q.next=s.tick+5+(q.id%3);
     }
     if(terrain.at(q))terrain.resolve(q);
     const next=terrain.steer(q,q.goal);
-    const d=dist(q,next),step=Math.min(d,speed[g.role]*rate*.1*(g.role===1&&inWood(q.actual)?.7:1)*(s.tick<g.burst?1.65:1));
+    const d=dist(q,next),step=Math.min(d,speed[g.role]*rate*.1*(g.role===1&&inWood(q.actual)?.7:1)*pace(g,s.tick));
     // 等实际成员跟上，防止受阻时虚拟路标独自推进。
     if(d>.05&&dist(q,q.actual)<6){
       q.x+=(next.x-q.x)*step/d;q.z+=(next.z-q.z)*step/d;
@@ -923,16 +959,22 @@ function move(s,g){
   const p=center(g.units,g);g.x=p.x;g.z=p.z;g.dest=g.goal;
   setPhase(s,g,parts.map(q=>q.task).slice(0,2).join("/"));
 }
-function impact(s,u,v,damage){
+function impact(s,u,v,damage,hit=false){
   const dx=u.x-v.x,dz=u.z-v.z;
   const angle=(Math.cos(v.facing)*dx+Math.sin(v.facing)*dz)/(Math.sqrt(dx*dx+dz*dz)||1);
-  const rear=angle<-.5,shock=rear&&u.role===1&&u.stride>=8;
-  if(u.g.guardPoint&&dist(v,u.g.guardPoint)<=radius&&s.tick>=(v.resist||0)){
+  const rear=angle<-.5,shock=rear&&hit;
+  if(hit){
+    const length=Math.hypot(dx,dz)||1;
+    const kick=rear?5.6:2.6;
+    if(!v.kick||v.kick.power<kick)v.kick={power:kick,x:-dx/length*kick,z:-dz/length*kick};
+    if(rear)v.g.rearCharge=true;
+  }
+  if(u.role===1&&!u.g.scattered&&u.g.guardPoint&&dist(v,u.g.guardPoint)<=radius&&s.tick>=(v.resist||0)){
     v.repel=dot(v.x-u.g.guardPoint.x,v.z-u.g.guardPoint.z);
     v.untilRepel=s.tick+14;v.resist=s.tick+43;
   }
   if(rear){
-    v.backHit+=damage*(shock?1.6:1.35);
+    v.backHit+=damage*(shock?2.1:!u.role&&u.g.mode===1&&!u.g.scattered?2:1.35);
     v.shock=Math.max(v.rearUntil>s.tick?v.shock:0,shock?2:1);v.rearUntil=s.tick+40;
     if(!v.side&&s.tick>=(v.g.lastRear||0)){
       v.g.lastRear=s.tick+90;log(s,v.g.name+(shock?" 遭背冲":" 背后受击"),"士气");
@@ -951,7 +993,7 @@ function clear(s,g){
   if(!g.side)log(s,g.name+" 完成重整","士气");
 }
 function regroup(s,g){
-  if(g?.p.id!==0||s.tick<g.at||!g.alive||g.broken||g.regroup||s.tick<g.rallyAt||s.winner!==null)return false;
+  if(g?.p.id!==0||g.scattered||s.tick<g.at||!g.alive||g.broken||g.regroup||s.tick<g.rallyAt||s.winner!==null)return false;
   g.burst=0;g.regroup=s.tick+80;g.rallyAt=s.tick+300;
   g.gather=shift(center(g.units,g,false),-sign(g.side)*14,0);
   for(const u of g.units){u.target=null;freePatient(u);}
@@ -1062,7 +1104,7 @@ function morale(s,g,decide){
     g.regroup=0;organize(g);if(!g.side)log(s,g.name+" 收拢结束","士气");
   }
 }
-return {survey,organize,reset,guard,charge,move,ready,impact,regroup,retreat,morale,radius,rate};
+return {formation,pace,cohesion,ranged,shield,forced,survey,organize,reset,guard,charge,move,ready,impact,regroup,retreat,morale,radius,rate};
 }
 if(typeof module!=="undefined")module.exports=createFieldAI;
 
@@ -1530,12 +1572,9 @@ function inWood(p){
   return false;
 }
 const tactics=[
- [["列盾","展开宽阵，减伤并短距离接敌"],["突进","尖阵分路向前，扩大追击距离"],["轮替","重伤者退至后排，暂时脱离交战"],
-  ["北绕后","经北侧绕过正面，从背后切入弓队"],["南绕后","经南侧绕过正面，从背后切入弓队"],["拒骑","收紧两排，优先拦截来袭骑兵并减速"]],
- [["游击","短促接触后回转，再次出击"],["北绕后","经北侧绕至敌后，优先切入弓队"],["护卫","右键定防区，分组驱离圈内敌人，出圈即回哨"],
-  ["南绕后","经南侧绕至敌后，优先切入弓队"],["冲阵","整队正面接近，临敌短时加速冲击"],["猎弓","主动出阵追踪敌弓兵，容易远离旗圈"]],
- [["齐射","各小队轮流齐射"],["游射","边射边退，保持距离"],["集火","每组各自锁定目标"],
-  ["北侧射","北侧展开，换角度优先压制敌弓队"],["南侧射","南侧展开，换角度优先压制敌弓队"],["阻滞","优先射击骑兵，命中减速，伤害较低"]],[]];
+ [["盾阵","接敌举盾 · 全伤减半，速度 40%"],["突击","快速突进攻击，背后突击伤害翻倍"],["区域驻守","分队巡逻 · 半径 15 内就近拦截"]],
+ [["游击","分组袭扰不同敌队，接战后回撤再攻"],["冲锋","列队后加速，背冲撞飞并击散敌阵"],["区域防守驱离","巡逻防区 · 驱离入侵者，出圈回防"]],
+ [["齐射","停步列阵 · 每 3 秒一轮高伤齐射"],["散射","各自瞄准，分散攻击射程内多个目标"],["突击","收弓换剑 · 向目标快速突进近战"]],[]];
 const field={x:99,z:60,gap:36,spanX:210,spanZ:130};
 const works=[["医疗站","救援 42 · 安全时治疗 15 内友军 · 可聚焦",50],["防御塔","驻守 19 · 安全时恢复溃兵士气",40],["投石车","射程 14–74 · 可拆解、转移与部署",65]];
 const names=[["霜狼","鹿鸣","白桦","青岚","银杉"],["赤鸢","獠牙","暮石","夜枭","苍松"]];
@@ -1549,7 +1588,7 @@ const roster=[
  [[1,20,0],[2,20,2],[3,20,2]]];
 const presets=[
  ["均衡队",roster[0]],["单队满编",[[0,60,0]]],["双队机动",[[1,30,0],[2,30,1]]],
- ["工程营",[[3,20,0],[3,20,1],[3,20,2]]],["绕后队",[[0,20,0],[1,20,1],[2,20,5]]]];
+ ["工程营",[[3,20,0],[3,20,1],[3,20,2]]],["三军协同",[[0,20,0],[1,20,1],[2,20,0]]]];
 const maxHp=[450,378,270,290],speed=[4.6,7.6,4.9,4.7],dt=.1,limit=180;
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b)),dist=(a,b)=>{const x=a.x-b.x,z=a.z-b.z;return Math.sqrt(x*x+z*z);};
 // 固定几何输入的精度，避免不同运行时三角函数的末位误差经碰撞迭代放大。
@@ -1559,7 +1598,7 @@ const shift=(p,x,z)=>dot(p.x+x,p.z+z);
 const sign=i=>i?-1:1;
 const terrain=(typeof module!=="undefined"?require("./terrain.js"):createTerrain)(dist);
 const strategy=(typeof module!=="undefined"?require("./strategy.js"):createStrategy)(dist);
-const AI=(typeof module!=="undefined"?require("./squads.js"):createFieldAI)({terrain,inWood,dist,dot,shift,sign,clamp,speed,maxHp,flank,log,setPhase,walk,freePatient,find});
+const AI=(typeof module!=="undefined"?require("./squads.js"):createFieldAI)({terrain,inWood,dist,dot,shift,sign,clamp,speed,maxHp,log,setPhase,walk,freePatient,find});
 const front=(typeof module!=="undefined"?require("./front.js"):createFront)({terrain,strategy,AI,dist,shift,sign,clamp,log,lanes,works});
 const support=(typeof module!=="undefined"?require("./support.js"):createSupport)({AI,F:front,dist,terrain,maxHp,sign,shift,walk,decide,log,freePatient,canControl});
 const kit=(i=0)=>presets[i][1].map(([role,count,mode])=>({role,count,mode}));
@@ -1586,7 +1625,7 @@ function resizeTeam(list,i,value){
 }
 function restoreTeams(list){
   if(!Array.isArray(list)||!list.length||list.length>3||list.some(v=>!Number.isInteger(v?.count)||v.count<1))return null;
-  const result=list.map(({role,count,mode})=>({role,count:role===3?20:Math.max(20,count),mode}));
+  const result=list.map(({role,count,mode})=>({role,count:role===3?20:Math.max(20,count),mode:role<3&&[3,4,5].includes(mode)?1:mode}));
   resizeTeam(result,0,result[0].count);
   return validate(result)?null:result;
 }
@@ -1659,7 +1698,7 @@ function command(s,t,only=null){
     p.task=p.lane===t.priority?"主攻":s.flags[p.lane].owner===p.side?"驻防":"牵制";
     for(const g of p.groups){
       if(only&&g!==only||g.manual||g.role===3&&g.site)continue;
-      if(!only&&(g.guardPoint||g.broken||g.regroup))continue;
+      if(!only&&(g.guardPoint&&!p.id||g.broken||g.regroup))continue;
       const lane=p.lane,node=s.flags[lane],dir=sign(g.side);
       const dz=((p.n*3+g.j*2)%7-3)*1.45;
       const dx=g.role===2?-7:g.role===1?2:0;
@@ -1690,7 +1729,7 @@ function canControl(s,g){return s.winner===null&&g&&g.p.id===0&&g.alive>0&&!g.br
 function manual(s,g,p){
   if(!canControl(s,g)||!p||!Number.isFinite(p.x)||!Number.isFinite(p.z)||g.role===3&&g.site)return false;
   if(terrain.at(p)||g.role===3&&front.invalid(s,g,p))return false;
-  g.node=null;g.enemy=null;g.dest=null;g.manual=true;g.job="行军";g.burst=0;g.goal=dot(p.x,p.z);g.orders++;
+  g.node=null;g.enemy=null;g.mark=null;g.dest=null;g.manual=true;g.job="行军";g.burst=0;g.goal=dot(p.x,p.z);g.orders++;
   g.lane=s.flags.reduce((a,b)=>dist(p,b)<dist(p,a)?b:a).id;
   AI.reset(g);log(s,g.name+" 前往"+lanes[g.lane]+"方向","我方");return true;
 }
@@ -1699,22 +1738,25 @@ function enemyCenter(enemy){
   for(const u of enemy.units)if(u.out&&AI.ready(u)){x+=u.x;z+=u.z;n++;}
   return n?dot(x/n,z/n):null;
 }
-function target(s,g,obj){
+function target(s,g,obj,mark=null){
   if(!canControl(s,g)||g.role===3||!obj)return false;
   const flag=s.flags.includes(obj);
-  if(!flag&&(!s.groups.includes(obj)||obj.side===g.side||AI.guard(g)))return false;
+  if(!flag&&(!s.groups.includes(obj)||obj.side===g.side))return false;
   const at=flag?dot(obj.x,obj.z):enemyCenter(obj);if(!at)return false;
-  g.node=flag?obj:null;g.enemy=flag?null:obj;g.goal=at;g.manual=true;g.dest=null;
-  g.lane=flag?obj.id:obj.lane;g.job=flag?"争守":"追击";g.orders++;g.lastOrder=s.tick;
+  const area=AI.guard(g)&&!flag;
+  g.mark=!flag&&mark?.g===obj&&mark.out&&AI.ready(mark)?mark:null;
+  g.node=flag?obj:null;g.enemy=flag||area?null:obj;g.goal=g.mark?dot(g.mark.x,g.mark.z):at;g.manual=true;g.dest=null;
+  g.lane=flag?obj.id:obj.lane;g.job=area?"拦截":flag?"争守":"追击";g.orders++;g.lastOrder=s.tick;
   AI.reset(g);log(s,g.name+" "+g.job+" "+obj.name,"我方");return true;
 }
 function resume(s,g){
   if(!canControl(s,g)||g.site)return false;
-  g.enemy=null;g.manual=false;g.locked=false;g.orders=0;
+  g.enemy=null;g.mark=null;g.manual=false;g.guardPoint=null;g.locked=false;g.orders=0;
   command(s,s.teams[0],g);AI.reset(g);return true;
 }
 function tactic(s,g,k){
-  if(!canControl(s,g)||g.role===3||!tactics[g.role][k])return false;
+  if(!canControl(s,g)||g.role===3||!Number.isInteger(k)||!tactics[g.role][k])return false;
+  if(g.mode===k)return true;
   g.mode=k;
   if(AI.guard(g)&&g.enemy){g.enemy=null;g.job="行军";}
   g.dest=null;g.locked=true;g.lastOrder=s.tick;AI.organize(g);
@@ -1727,20 +1769,14 @@ function project(s,g,k,p){
   g.mode=k;g.dest=null;
   if(!p&&!g.manual)command(s,s.teams[0],g);return true;
 }
-function flank(g){
-  if(g.role===1)return g.mode===1?-1:g.mode===3?1:0;
-  return g.mode===3?-1:g.mode===4?1:0;
-}
 function march(s,g){
   if(g.enemy&&!g.regroup&&!g.broken&&g.alive){
-    const next=enemyCenter(g.enemy);
+    if(g.mark&&(!g.mark.out||!AI.ready(g.mark)))g.mark=null;
+    const next=g.mark?dot(g.mark.x,g.mark.z):enemyCenter(g.enemy);
     if(!next){
       const name=g.enemy.name;g.enemy=null;g.job="行军";g.goal=dot(g.x,g.z);
       AI.reset(g);log(s,name+" 已脱离 · 原地待命","我方");
-    }else{
-      g.goal=next;
-      for(const q of g.sections)if(q.route&&dist(q.route.origin,next)>12){q.route=null;q.next=0;}
-    }
+    }else g.goal=next;
   }
   if(!g.manual&&!g.guardPoint&&!g.broken&&!g.regroup&&!g.site&&g.lane!==g.p.lane)command(s,s.teams[g.side],g);
   if(g.site?.done&&g.site.kind===2){g.phase=support.phase(g.site);return;}
@@ -1756,22 +1792,21 @@ function pose(g,u){
   const i=q?u.slot:u.i,count=q?q.units.length:g.count,k=g.mode,r=g.role,dir=sign(g.side);
   let cols=Math.ceil(Math.sqrt(count*1.5)),dx=0,dz=0;
   if(!r)cols=k===0?Math.ceil(Math.sqrt(count*3.5)):k===2?Math.ceil(Math.sqrt(count*1.8)):cols;
-  if(!r&&k===5)cols=Math.ceil(count/2);
-  if(r===2&&flank(g))cols=Math.ceil(Math.sqrt(count*.7));
   if(r===2&&k===0)cols=Math.ceil(Math.sqrt(count*3));
   if(r===1)cols=k===2?Math.ceil(Math.sqrt(count*3)):Math.ceil(Math.sqrt(count));
   const row=Math.floor(i/cols),width=Math.min(cols,count-row*cols);
   dx=((Math.ceil(count/cols)-1)/2-row)*1.13;
   dz=(i%cols-(width-1)/2)*(r===1?1.47:1.13);
   if(!r&&k===1)dx+=1.75-Math.abs(dz)*.78;
-  if(r===1&&(k===0||k===4))dx+=1.4-Math.abs(dz)*.53;
+  if(r===1&&k===1)dx+=1.4-Math.abs(dz)*.53;
+  if(g.scattered){dx+=((u.id*17)%11-5)*.83;dz+=((u.id*7)%13-6)*.87;}
   if(r===3&&g.site){const a=i*2.4;dx=geom(Math.cos(a))*(2+Math.sqrt(i)*.55);dz=geom(Math.sin(a))*(2+Math.sqrt(i)*.55);}
   return shift(q||g,dx*dir,dz);
 }
 function walk(u,p,v){
   p=terrain.steer(u,p);
   const d=dist(u,p);if(d<.13)return;
-  const k=Math.min(1,v*AI.rate*(u.wooded&&u.role===1?.7:1)*(u.hindered?.5:1)*(u.g.burst>u.tick?1.65:1)*dt/d);
+  const k=Math.min(1,v*AI.rate*(u.wooded&&u.role===1?.7:1)*(u.hindered?.5:1)*(AI.ready(u)?AI.pace(u.g,u.tick):1)*dt/d);
   u.face=Math.atan2(p.z-u.z,p.x-u.x);u.x+=(p.x-u.x)*k;u.z+=(p.z-u.z)*k;u.moving=true;
 }
 function find(s,from,side,r,preference=0){
@@ -1803,71 +1838,91 @@ function decide(s,u,branch,state,reason){
 }
 function atRisk(s,u){
   if(u.untilRepel>s.tick){
-    u.target=null;decide(s,u,2,"避让","被护卫驱离");
+    u.target=null;decide(s,u,2,"避让","被骑兵驱离");
     walk(u,shift(u,u.repel.x,u.repel.z),speed[u.role]);return true;
   }
-  const g=u.g,r=g.role,k=g.mode;
-  if(!r&&k===2&&u.hp<maxHp[0]*.42&&u.rest<=s.tick&&s.tick-u.hit<8&&g.alive>4)u.rest=s.tick+87;
-  const rotate=!r&&k===2&&u.rest-s.tick>50,turn=r===1&&k===0&&u.rest>s.tick;
-  if(!rotate&&!turn)return false;
-  u.target=null;
-  decide(s,u,2,rotate?"轮换":"回转",rotate?"生命偏低，退至后排":"游击接触后脱离");
-  walk(u,shift(u.post,-sign(g.side)*(rotate?6:3),0),rotate?6.8:10.3);
-  return true;
+  const q=u.section;
+  if(!u.g.scattered&&q.withdraw&&s.tick>=q.retreatAt&&s.tick<q.until){
+    u.target=null;decide(s,u,2,"回撤","游击短接后脱离");walk(u,q.withdraw,10.3);return true;
+  }
+  return false;
 }
 function acquire(s,u){
-  const g=u.g,r=g.role,k=g.mode,d=u.radius;
-  let v=u.target;
-  if(v&&(!v.out||!v.hp||dist(u,v)>d||terrain.crosses(u,v,true)||g.guardPoint&&(v.flee||dist(v,g.guardPoint)>AI.radius)))v=null;
-  if(g.enemy){
-    let pick=null,near=d;
-    for(const other of g.enemy.units)if(other.out&&AI.ready(other)&&dist(u,other)<=near&&!terrain.crosses(u,other,true)){
-      pick=other;near=dist(u,other);
+  const g=u.g,d=u.radius,q=u.section;
+  const valid=v=>v&&v.out&&v.hp&&dist(u,v)<=d&&!terrain.crosses(u,v,true)&&
+    (!g.guardPoint||!v.flee&&dist(v,g.guardPoint)<=AI.radius);
+  const raiding=g.role===1&&!g.mode&&!g.scattered&&q.task==="袭扰";
+  const chosen=raiding?q.enemy?.g:g.enemy;
+  let v=null;
+  if(chosen){
+    if(chosen===g.enemy&&valid(g.mark)&&AI.ready(g.mark))v=g.mark;
+    else{
+      let min=d;
+      for(const other of chosen.units)if(valid(other)&&AI.ready(other)&&dist(u,other)<=min){
+        v=other;min=dist(u,v);
+      }
     }
-    if(pick){u.target=pick;u.why="指定敌队";return;}
   }
-  const focal=u.section.focus;
-  const preference=flank(g)||r===1&&k===5?1:k===5?3:0;
-  if(r===2&&k===2&&focal?.hp&&dist(u,focal)<=u.reach)v=focal;
-  else if((u.id+s.tick)%4===0&&(!v||dist(u,v)>u.reach||preference))v=find(s,u,g.side,d,preference);
-  u.target=v;
-  u.why=v===focal&&v?"响应集火":preference===1&&v?.role===2?"优先弓兵":preference===3&&v?.role===1?"拦截骑兵":"最近威胁";
+  if(!v&&AI.ranged(g)&&(g.mode===1||g.scattered)){
+    // 每人独立轮换扫描起点，避免一整排同时瞄准最近的一人。
+    const list=s.teams[1-g.side].units;
+    if(valid(u.target)&&s.tick<u.next)v=u.target;
+    else if(s.tick>=u.next){
+      const start=(u.id*71+Math.floor(s.tick/20)*17)%list.length;
+      for(let i=0;i<list.length;i++){
+        const w=list[(start+i)%list.length];if(valid(w)){v=w;break;}
+      }
+    }
+  }
+  if(!v&&valid(u.target))v=u.target;
+  if(!v&&((u.id+s.tick)%4===0||g.fireNow||g.burst>s.tick))v=find(s,u,g.side,d);
+  u.target=v;u.why=v&&v.g===g.enemy?"指定敌队":raiding?"分组袭扰":AI.ranged(g)?"射程内敌人":"最近威胁";
 }
 function engage(s,u){
-  const g=u.g,r=g.role,k=g.mode,v=u.target;
-  if(!v||!v.out||dist(u,v)>u.reach||terrain.crosses(u,v,true))return false;
-  const gap=dist(u,v);
+  const g=u.g,r=g.role,k=g.mode,v=u.target,q=u.section;
+  if(!v||!v.out||v.flight&&!AI.ranged(g)||dist(u,v)>u.reach||terrain.crosses(u,v,true))return false;
+  const gap=dist(u,v),bow=AI.ranged(g),volley=bow&&!k&&!g.scattered&&!q.escort;
   u.face=Math.atan2(v.z-u.z,v.x-u.x);
-  const volley=r===2&&k===0;
-  const ready=s.tick>=u.next&&(!volley||(s.tick+u.section.id*6)%24===0);
-  if(ready){
-    const charge=r===1&&k===4&&u.stride>=8&&g.burst>s.tick;
+  if(bow&&!volley&&!u.staggered){u.next=Math.max(u.next,s.tick+u.id%12);u.staggered=true;}
+  if(s.tick>=u.next&&(!volley||g.fireNow)){
+    const charge=AI.charge(g)&&!g.scattered&&g.burst>s.tick&&u.stride>=4&&u.run!==g.runs;
     u.attack=s.tick;
-    if(r===2){
-      s.shots.push({x:u.x,z:u.z,target:v,side:g.side,start:s.tick,end:s.tick+Math.ceil(gap/3.6),slow:k===5});
-      u.next=s.tick+(volley?23:k===1?25:22);
+    if(bow){
+      s.shots.push({x:u.x,z:u.z,target:v,side:g.side,start:s.tick,end:s.tick+Math.ceil(gap/3.6),damage:volley?24:12});
+      u.next=s.tick+(volley?29:20);
     }else{
-      AI.impact(s,u,v,!r?13:charge?45:21);u.next=s.tick+(!r?12:17);
-      if(!r&&k===5&&v.role===1)v.slow=s.tick+18;
-      if(r===1&&k===0)u.rest=s.tick+12;
+      if(charge)u.run=g.runs;
+      AI.impact(s,u,v,charge?76:r===1?21:r===2?16:13,charge);
+      u.next=s.tick+(r===1?17:12);
+      if(r===1&&!k&&!g.scattered&&!q.escort&&!AI.forced(g)&&!q.withdraw){
+        const d=gap||1;
+        q.withdraw=terrain.open(shift(q.actual,(u.x-v.x)/d*7,(u.z-v.z)/d*7));
+        q.retreatAt=s.tick+3;q.until=q.retreatAt+15+q.id*2;
+      }
     }
-    decide(s,u,5,charge?"冲击":r===2?"放箭":"近战",u.why+" · 已出手");
-  }else{
-    decide(s,u,5,volley?"待齐射":r===2?"搭箭":"对峙",u.why+" · 等待出手");
-  }
-  if(r===2&&k===1&&gap<10&&u.back<6){
-    decide(s,u,2,"后撤","敌人过近，边射边退");walk(u,shift(u,-sign(g.side)*4,0),5);
-  }
+    decide(s,u,5,charge?"撞击":bow?volley?"齐射":"散射":"近战",u.why+" · 已出手");
+  }else decide(s,u,5,volley?"待齐射":bow?"搭箭":"对峙",u.why+" · 等待出手");
   return true;
+}
+function airborne(s,u){
+  const f=u.flight;if(!f)return false;
+  const age=s.tick-f.t;
+  if(age>=8){u.flight=null;u.height=0;return false;}
+  const p=age/8,next=shift(u,f.x/8,f.z/8);
+  if(!terrain.crosses(u,next)&&!terrain.at(next)){u.x=next.x;u.z=next.z;}
+  else f.x=f.z=0;
+  u.height=4*p*(1-p)*(f.power*.65);
+  u.target=null;decide(s,u,0,"被撞飞","冲锋撞击 · 落地前无法行动");return true;
 }
 const priority=[
   (s,u)=>{
     if(u.inside){u.out=false;return true;}
     if(u.hp&&s.tick>=u.g.at)return false;
+    u.flight=null;u.height=0;
     return true;
   },
   (s,u)=>{
-    const g=u.g;u.out=true;if(AI.retreat(s,u,decide))return true;u.post=pose(g,u);u.back=dist(u,u.post);
+    const g=u.g;u.out=true;if(airborne(s,u)||AI.retreat(s,u,decide))return true;u.post=pose(g,u);u.back=dist(u,u.post);
     if(g.role!==3)return false;
     if(!u.job){
       if(!g.site?.done||g.mode!==0)decide(s,u,1,g.phase,g.site?"驻守联盟设施":"前往施工点");walk(u,u.post,6.4);
@@ -1876,41 +1931,37 @@ const priority=[
   },
   (s,u)=>{
     const g=u.g;
-    if(!g.manual||g.node||g.enemy||g.guardPoint)return false;
+    if(!AI.forced(g))return false;
     u.target=null;
     if(dist(u,terrain.open(u.post))>.7||dist(u.section,terrain.open(u.section.goal))>.8){
       decide(s,u,4,"行军","前往指定地点");walk(u,u.post,speed[u.role]*1.32);return true;
     }
-    u.radius=u.reach=u.role===2?22:u.role===1?2.2:1.85;
+    u.radius=u.reach=AI.ranged(g)?22:u.role===1?2.2:1.85;
     acquire(s,u);if(engage(s,u))return true;
     decide(s,u,7,"驻留","保持指定地点");return true;
   },
   atRisk,
   (s,u)=>{
-    const q=u.section,route=q.route;
-    if(q.task==="撤换"||q.task==="侧移"||u.g.guardPoint&&(q.task!=="驱离"||dist(u,u.g.guardPoint)>AI.radius)){
-      u.target=null;decide(s,u,4,q.task,q.task==="回哨"?"威胁离开，退回防区":"小队执行"+q.task);
+    const g=u.g,q=u.section;
+    if(!g.scattered&&(g.formAt||g.guardPoint&&(!q.enemy||dist(u,g.guardPoint)>AI.radius)||g.volley&&!q.escort&&u.back>1.5&&!g.fireNow)){
+      u.target=null;decide(s,u,4,q.task,"前往战术位置");
       walk(u,u.post,speed[u.role]*1.32);return true;
     }
-    if(!route||route.idx===3)return false;
-    if(route.idx===2&&dist(u,q.goal)<9)return false;
-    u.target=null;
-    decide(s,u,3,["外绕","穿越","切入"][route.idx],route.idx===2?"靠近后排再接敌":route.wing<0?"经北侧避开正面":"经南侧避开正面");
-    walk(u,u.post,speed[u.role]*1.36);return true;
+    return false;
   },
   (s,u)=>{
     const g=u.g,k=g.mode,r=g.role;
-    u.radius=!r?[4,12,7,10,10,6][k]:r===1?[13,12,8,12,11,18][k]:22;
-    u.reach=r===2?22:r===1?2.2:1.85;
+    u.radius=AI.ranged(g)?22:g.scattered?3:g.guardPoint?10:!r&&!k?3:r===1&&!k?19:13;
+    u.reach=AI.ranged(g)?22:r===1?2.2:1.85;
     // 受令转场时，让前排走出上一处交火。队形参考点最多超前 6，跟进门槛必须更小。
     const leaving=g.manual||s.tick-g.lastOrder<200&&g.orders>1;
-    if(u.back<=(leaving&&dist(u,g.goal)>11?4.5:r===1&&k===5?21:16))return false;
+    if(u.back<=(leaving&&dist(u,g.goal)>11?4.5:g.scattered?5:16))return false;
     u.target=null;decide(s,u,4,"跟进","偏离本队岗位");
     walk(u,u.post,speed[r]*1.36);return true;
   },
   (s,u)=>{acquire(s,u);return engage(s,u);},
   (s,u)=>{
-    if(!u.target||u.role===2||u.back>=u.radius)return false;
+    if(!u.target||u.target.flight||AI.ranged(u.g)||u.back>=u.radius)return false;
     decide(s,u,6,u.role===1?"冲出":"追击",u.why+" · 尚未接触");
     walk(u,u.target,u.role===1?10.3:5.9);return true;
   },
@@ -1978,8 +2029,7 @@ function resolve(s){
   s.shots=s.shots.filter(b=>{
     if(s.tick<b.end)return true;
     if(b.target.hp&&b.target.out&&!terrain.crosses(b,b.target,true)){
-      b.target.damage+=(b.slow?8:12)*(b.target.wooded?.75:1);
-      if(b.slow)b.target.slow=s.tick+14;
+      b.target.damage+=(b.damage??12)*(b.target.wooded?.75:1);
     }
     return false;
   });
@@ -1987,15 +2037,16 @@ function resolve(s){
     g.alive=0;g.down=0;
     for(const u of g.units){
       if(u.hp&&(u.damage||u.backHit)){
-        const factor=(u.protected?.74:1)*(u.role===0&&g.mode===0?.78:1);
+        const factor=(u.protected?.74:1)*(AI.shield(g)?.5:1);
         // 短时间集中受击时递减，个体的冲击量逐步消退，避免首轮齐射直接退场。
-        const raw=u.damage*factor+u.backHit*(u.protected?.74:1),cap=Math.max(0,maxHp[u.role]*.18-u.impact);
-        const amount=Math.min(Math.ceil(maxHp[u.role]*.18),Math.round(Math.min(raw,cap)+Math.max(0,raw-cap)*.15));
+        const raw=(u.damage+u.backHit)*factor,cap=Math.max(0,maxHp[u.role]*.18-u.impact);
+        const amount=Math.min(Math.ceil(maxHp[u.role]*(u.kick?.65:.18)),Math.round(u.kick?raw:Math.min(raw,cap)+Math.max(0,raw-cap)*.15));
         if(u.engineHits?.length){
           for(const h of u.engineHits)h.b.dealt+=Math.min(amount,u.hp)*h.damage*factor/raw;
           u.engineHits.length=0;
         }
-        u.impact+=amount;
+        u.taken=Math.min(amount,u.hp);u.impact+=amount;
+        if(u.kick){u.flight={...u.kick,t:s.tick};u.kick=null;}
         u.hp=Math.max(0,u.hp-amount);u.hit=s.tick;
         if(!u.hp){
           g.losses.push({u,tick:s.tick});freePatient(u);u.target=null;u.until=s.tick+140;decide(s,u,0,"倒地","等待救援");
@@ -2065,7 +2116,7 @@ function step(s){
   }
   if(s.tick%10===0)support.escorts(s);
   for(const g of s.groups){g.px=g.x;g.pz=g.z;march(s,g);}
-  for(const u of s.units){u.px=u.x;u.pz=u.z;u.wooded=inWood(u);u.damage=0;u.backHit=0;u.impact=Math.max(0,u.impact-maxHp[u.role]*.013);u.protected=false;u.hindered=u.slow>s.tick;}
+  for(const u of s.units){u.px=u.x;u.pz=u.z;u.wooded=inWood(u);u.damage=0;u.backHit=0;u.taken=0;u.impact=Math.max(0,u.impact-maxHp[u.role]*.013);u.protected=false;u.hindered=u.slow>s.tick;}
   for(const u of s.units){
     act(s,u);
     u.nx=u.x;u.nz=u.z;u.x=u.px;u.z=u.pz;
@@ -2080,10 +2131,10 @@ function step(s){
     u.facing+=clamp(geom(Math.atan2(Math.sin(turn),Math.cos(turn))),-.22,.22);
   }
   AI.survey(s);
-  for(const g of s.groups)AI.morale(s,g,decide);
+  for(const g of s.groups){AI.morale(s,g,decide);AI.cohesion(s,g);}
   settle(s);
 }
-return {support,nextSeed,terrain,strategy,field,roads,positions,woods,inWood,sizeLimit,resizeTeam,restoreTeams,evenTeams,AI,front,target,order:(s,lane,stance)=>front.order(s,lane,stance,command),flank,branches,supply,boosts,roles,lanes,tactics,works,names,plans,missions,roster,presets,kit,validate,create,step,manual,resume,tactic,project,focus,pose,dist,dot,clamp,maxHp,limit};
+return {support,nextSeed,terrain,strategy,field,roads,positions,woods,inWood,sizeLimit,resizeTeam,restoreTeams,evenTeams,AI,front,target,order:(s,lane,stance)=>front.order(s,lane,stance,command),branches,supply,boosts,roles,lanes,tactics,works,names,plans,missions,roster,presets,kit,validate,create,step,manual,resume,tactic,project,focus,pose,dist,dot,clamp,maxHp,limit};
 })();
 if(typeof module!=="undefined")module.exports=March;
 
@@ -2166,12 +2217,17 @@ function makeModels(T){
         box(gold,.36,.6,.328,.06,.392,.057,0,.39,.08);
         box(gold,.36,.65,.328,.06,.058,.294,0,.39,.08);
       }
-    }else if(role===2){
+    }else if(role===2||role===4){
       tube(navy,-.054,h+1.132,0,.16,.31,.32,6);
       tube(blue,-.117,h+1.34,0,0,.19,.15,6);
+      if(role===4){
+        box(gold,.39,.67,-.35,.08,.32,.08);
+        box(steel,.82,.83,-.35,1,.105,.065,0,0,.37);
+      }else{
       box(oak,.32,.67,-.35,.059,.58,.044);
       for(const e of [-1,1])box(oak,.249,.67+e*.334,-.35,.048,.207,.05,0,0,e*.72);
       box(0xe7d4a9,.186,.67,-.35,.019,.84,.02);
+      }
       box(wood,-.315,.828,.12,.154,.6,.154,0,0,.31);
     }else{
       tube(0xed9832,0,1.21,0,.12,.258,.198,7);
@@ -2488,10 +2544,11 @@ function makeScene(canvas){
   }
   function reset(setup=false){menu=setup;zoom=1;x=0;z=0;yaw=-.075;tilt=.91;update();}
   resize();
-  const dynamic=[...wagons,ambulance,patient,...models,...facilities,shadows,markers,floors,green,aim,fx];
-  function person(side,role,x,z,angle,phase,chosen,scale=1,lean=0){
+  const swords=Array.from({length:6},(_,i)=>buffer(bake(()=>A.soldier(i>=3?1:0,4,i%3)),mat,300));
+  const dynamic=[...swords,...wagons,ambulance,patient,...models,...facilities,shadows,markers,floors,green,aim,fx];
+  function person(side,role,x,z,angle,phase,chosen,scale=1,lean=0,height=0){
     const horse=role===1;
-    put(models[side*12+role*3+phase],x,.085,z,-angle,scale,scale,scale,0,lean);
+    put(role===4?swords[side*3+phase]:models[side*12+role*3+phase],x,.085+height,z,-angle,scale,scale,scale,0,lean);
     put(shadows,x+.19,.097,z-.085,.34,(horse?.99:.61)*scale,1,.4*scale);
     if(chosen)put(markers,x,.105,z,0,.54*scale,1,.54*scale);
   }
@@ -2530,7 +2587,8 @@ function makeScene(canvas){
         }
         const gait=u.moving?1+(Math.floor(time*5+u.i)%2):0;
         const lunge=Math.max(0,1-(s.tick-u.attack)*.36);
-        person(u.side,u.role,xx,zz,u.facing,gait,u.g.p.id===0&&u.g.j===ui.selected,1,-lunge*.21);
+        person(u.side,u.role===2&&u.g.mode===2?4:u.role,xx,zz,u.facing,gait,u.g.p.id===0&&u.g.j===ui.selected,1,
+          u.flight?-(u.height||0)*.42:-lunge*.21,u.height||0);
         if(u.job?.cart){
           const x=xx-Math.cos(u.face)*1.47,z=zz-Math.sin(u.face)*1.47;
           put(ambulance,x,.02,z,-u.face,.72);
@@ -2662,7 +2720,10 @@ function makeFlat(canvas){
       for(const u of s.units)if(u.out){
         if(u.job?.cart){box(u.x-1,u.z,2.8,1.9,"#fcf4d6");box(u.x-1,u.z,.36,1.6,"#148357");box(u.x-1,u.z,1.6,.36,"#148357");}
         if(u.loaded||u.healing)continue;
-        if(u.hp)person(u.x,u.z,u.role,u.side,!u.g.p.id&&u.g.j===ui.selected,u.face);
+        if(u.hp){
+          if(u.height)disc(u.x,u.z,.65,"#38362e");
+          person(u.x,u.z-(u.height||0),u.role===2&&u.g.mode===2?0:u.role,u.side,!u.g.p.id&&u.g.j===ui.selected,u.face);
+        }
         else if(!u.healing&&u.until>s.tick)disc(u.x,u.z,.4,"#8b969e");
       }
       for(const f of s.fx)disc(f.x,f.z,f.kind===2?5.8:f.kind===1?2.8:2,f.site?"#eb96265a":"#49ca8fbc");
@@ -2802,18 +2863,28 @@ function formationUI(){
     const state=!v.alive?"无兵":v.broken?"溃退":v.breakTime?"将溃":v.regroup?"整队":v.fleeing?v.fleeing+"逃":low?low+"动摇":v.morale<45?"动摇":"稳定";
     return '<span class="spirit"><i style="background:'+col+';width:'+v.morale+'%"></i></span><span class="stat" style="color:'+col+'"><span>士气 '+Math.round(v.morale)+'</span><span>'+state+'</span></span>';
   }
+  function detail(g){
+    if(g.scattered)return "阵型已散 · M 选地撤出，脱战 6 秒自动重整";
+    if(g.formAt)return "正在整理阵型 · 保持跑程，触敌后短时加速";
+    if(g.burst>s.tick)return (M.AI.charge(g)?"冲锋中":"突击中")+" · 加速剩余 "+((g.burst-s.tick)/10).toFixed(1)+" 秒";
+    if((M.AI.charge(g)||!g.role&&g.mode===1||g.role===2&&g.mode===2)&&g.burstReady>s.tick)
+      return "下次加速还需 "+((g.burstReady-s.tick)/10).toFixed(1)+" 秒 · "+choice(g)[1];
+    if(g.volley)return "列阵齐射 · "+(g.fireNow?"放箭！":"下一轮 "+((g.volley-s.tick)/10).toFixed(1)+" 秒");
+    return choice(g)[1];
+  }
   function update(g){
     const delay=Math.max(0,Math.ceil((g.rallyAt-s.tick)/10));
-    $("regroup").disabled=!g.alive||g.broken||delay>0||s.tick<g.at;
-    txt("regroup",g.broken?"溃退中":g.regroup?"整队 "+Math.ceil((g.regroup-s.tick)/10)+"s":delay?"整队 "+delay+"s":"整队 R");
+    $("regroup").disabled=g.scattered||!g.alive||g.broken||delay>0||s.tick<g.at;
+    txt("regroup",g.broken?"溃退中":g.scattered?"脱战重整":g.regroup?"整队 "+Math.ceil((g.regroup-s.tick)/10)+"s":delay?"整队 "+delay+"s":"整队 R");
     txt("moveName",g.guardPoint?"定防区":g.role===3?"选址":"行军");
     txt("moveHint",g.guardPoint?"拦截 / 回防":g.role===3?"建设 / 值守":"地面 / 驻留");
     const cause=g.morale<=22?"士气低迷":"多数脱离";
     const left=g.broken?Math.ceil((g.broken+100-s.tick)/10):0;
     const state=!g.alive?"失去行动":g.broken?g.breakCause+" · "+(left>0?"溃退至少 "+left+"s":g.morale<45?"等待士气恢复":"等待脱险"):
       g.breakTime?cause+" · 将溃 "+((20-g.breakTime)/10).toFixed(1)+"s":
-      g.regroup?"收拢中":g.guardPoint?"右键改防区":g.burst>s.tick?"加速冲阵":"士气 "+Math.round(g.morale);
-    $("pressure").style.color=g.broken||g.breakTime?"#ff937d":wavering(g)||g.fleeing?"#ffce6b":"";
+      g.scattered?g.reason+" · 溃散 · "+(g.quiet?"重整 "+((60-g.quiet)/10).toFixed(1)+"s":"需脱战 6s"):
+      M.AI.formation(s,g)+(g.volley?" "+Math.max(0,(g.volley-s.tick)/10).toFixed(1)+"s":g.strain?" · 受创 "+Math.round(g.strain*100)+"%":"");
+    $("pressure").style.color=g.broken||g.scattered||g.breakTime?"#ff937d":wavering(g)||g.fleeing?"#ffce6b":"";
     txt("pressure",state+(g.broken?"":"　动摇 "+wavering(g))+" · 逃 "+g.fleeing+"　6秒倒地 "+g.recent+" · 背击压力 "+g.rear);
     if(g.role!==3&&g.units.some(u=>u.hp&&u.out&&u.wooded))$("pressure").append("　林地 · 箭伤 −25%"+(g.role===1?" · 骑速 −30%":""));
     if(g.role===3&&!g.site&&g.alive&&!g.broken&&!g.regroup)
@@ -2835,7 +2906,7 @@ function formationUI(){
     pen.save();
     if(g.guardPoint){
       const a=ui.placement==="move"&&ui.cursor?ui.cursor:g.guardPoint;
-      zone(a,M.AI.radius);label(view.screen(a,1),"护卫区 · 15","#93e8ff");
+      zone(a,M.AI.radius);label(view.screen(a,1),"防区 · 15","#93e8ff");
     }
     if(g.manual&&!g.guardPoint&&g.role!==3){
       const at=view.screen(g.goal,.22);pen.strokeStyle=g.enemy?"#bb3221":g.node?"#94630f":"#0b6da4";pen.lineWidth=3;
@@ -2861,6 +2932,12 @@ function formationUI(){
       if(!b&&!ui.placement)pathLine(anchor(g),a,"#156ba9");
       label(view.screen(a,.2),error||((ui.placement?"可建 · ":"")+"范围 "+(g.mode===2?"14–":g.mode===0?"治疗 15 · 救援 ":"")+r),error?"#ff9685":"#a4ffdb");
     }else if(g.manual&&!g.guardPoint&&!ui.placement)pathLine(anchor(g),g.goal,g.enemy?"#c13b2b":g.node?"#94630f":"#106498");
+    for(const v of s.groups)if(v.alive&&s.tick>=v.at&&v.role!==3&&(v.scattered||v.burst>s.tick||v.formAt)){
+      const p=view.screen(anchor(v),2);
+      pen.beginPath();pen.ellipse(p.x,p.y,26*view.zoom,13*view.zoom,0,0,7);
+      pen.strokeStyle=v.scattered?"#e45c39":"#ffe272";pen.lineWidth=2;
+      pen.setLineDash(v.scattered?[4,5]:[]);pen.stroke();pen.setLineDash([]);
+    }
     for(const u of s.units)if(u.out&&u.hp&&(u.flee||u.backHit>0)){
       const p=view.screen(u,u.role===1?2.6:2);
       if(p.x<0||p.x>innerWidth||p.y<45||p.y>innerHeight-90)continue;
@@ -2873,7 +2950,7 @@ function formationUI(){
     }
     pen.restore();
   }
-  return {bar,update,draw,zone,shape};
+  return {bar,detail,update,draw,zone,shape};
 }
 
 </script><script>
@@ -2953,7 +3030,7 @@ function observer(){
     if(full){pen.fillStyle=u.hp<M.maxHp[u.role]*.3?"#ff7853":"#79e3af";pen.fillRect(x-r,y+6,2*r*u.hp/M.maxHp[u.role],2);}
     tags.push({x,y,r,u});
   }
-  function draw(busy){
+  function draw(busy,attackHover){
     tags.length=0;
     pen.save();
     pen.font="bold 11px Microsoft YaHei,sans-serif";
@@ -2995,7 +3072,7 @@ function observer(){
       const h=project(u,u.role===1?2.5:1.95);
       label({x:h.x,y:h.y-12},uid(u)+" · "+u.state,"#ffde83");
     }
-    if(pointer&&!ui.placement&&!drag&&mode!==2){
+    if(!attackHover&&pointer&&!ui.placement&&!drag&&mode!==2){
       const v=pick(pointer);
       if(v&&v!==unit){
         const a=project(v,.35);
@@ -3065,7 +3142,36 @@ function ringCenter(v){
   return view.screen(best||a,.4);
 }
 function enemyRings(){
-  return s.teams[1].groups.filter(v=>v.alive&&s.tick>=v.at&&v.units.some(M.AI.ready));
+  return s.teams[1].groups.filter(v=>v.alive&&s.tick>=v.at&&v.units.some(u=>u.out&&M.AI.ready(u)));
+}
+// 只在屏幕空间比较在场敌人。友军和倒地者不会截获攻击指令。
+function enemyScreen(u){
+  const blend=ui.blend;
+  return view.screen({x:u.x+((u.px??u.x)-u.x)*blend,z:u.z+((u.pz??u.z)-u.z)*blend},
+    (u.height||0)+(u.role===1?1.1:.65));
+}
+function snapEnemy(e){
+  let best=null,d=Math.min(23,11+view.zoom*3)**2;
+  for(const u of s.teams[1].units){
+    if(!u.out||!M.AI.ready(u))continue;
+    const p=enemyScreen(u);
+    const gap=(p.x-e.clientX)**2+(p.y-e.clientY)**2;
+    if(gap<d){d=gap;best=u;}
+  }
+  return best;
+}
+function pointedEnemy(g){
+  if(!ui.pointer||drag||ui.placement==="move"||g.role===3||g.broken||g.regroup||!g.alive)return null;
+  return snapEnemy(ui.pointer);
+}
+function previewAttack(g,u){
+  surface.style.cursor=u||ui.placement?"crosshair":"grab";
+  if(!u)return;
+  const p=enemyScreen(u);
+  pen.save();pen.strokeStyle="#ff4c33";pen.lineWidth=3;
+  pen.beginPath();pen.arc(p.x,p.y,12,0,Math.PI*2);pen.stroke();
+  label({x:M.clamp(p.x,115,innerWidth-115),y:Math.max(80,p.y-32)},(M.AI.guard(g)?"拦截 ":"攻击 ")+u.g.name+" · "+M.roles[u.role]+" · "+u.state,"#ffb19c");
+  pen.restore();
 }
 function pickEnemyRing(e){
   let best=null,d=1;
@@ -3079,7 +3185,7 @@ function orderPreview(g){
   if(!ui.placement)return;
   if(ui.placement==="target"){
     for(const f of s.flags)formation.zone(f,10.6,"#ffd778","#ffe18138");
-    if(!M.AI.guard(g))for(const v of enemyRings()){
+    for(const v of enemyRings()){
       const p=ringCenter(v);
       pen.beginPath();pen.ellipse(p.x,p.y,22*view.zoom,11*view.zoom,0,0,7);
       pen.lineWidth=2;pen.strokeStyle="#a82c19";pen.stroke();
@@ -3251,10 +3357,11 @@ const ui={selected:0,blend:0,placement:null,cursor:null};
 const keys=new Set(),mine=()=>s.players[0],group=()=>mine().groups[ui.selected];
 const get=(key)=>{try{return localStorage.getItem("frost3."+key);}catch{return null;}};
 function save(key,v){try{localStorage.setItem("frost3."+key,v);}catch{}}
-try{const saved=M.restoreTeams(JSON.parse(get("draft")));if(saved){draft=saved;picked=M.presets.findIndex((_,i)=>JSON.stringify(M.kit(i))===JSON.stringify(saved));}}catch{}
+try{const saved=M.restoreTeams(JSON.parse(get("draft9")||get("draft")));if(saved){draft=saved;picked=M.presets.findIndex((_,i)=>JSON.stringify(M.kit(i))===JSON.stringify(saved));}}catch{}
 // 工程营演示入口预选第 1 局，保留普通入口的玩家编队。
-const showcase=new URLSearchParams(location.search).get("kit")==="engineers";
-if(showcase){picked=3;draft=M.kit(picked);seed=1;}
+const presetKey=new URLSearchParams(location.search).get("kit");
+const showcase=presetKey==="engineers"||presetKey==="tactics";
+if(showcase){picked=presetKey==="tactics"?4:3;draft=M.kit(picked);seed=1;}
 function chime(f=420){
   if(!sound||!audio)return;
   const o=audio.createOscillator(),g=audio.createGain();o.type="sine";
@@ -3276,7 +3383,7 @@ function distribute(){M.evenTeams(draft);picked=-1;editor();}
 $("even").onclick=distribute;
 const presetButtons=M.presets.map(([name],i)=>make("presets",name,()=>{picked=i;draft=M.kit(i);ui.selected=0;editor();}));
 const typeButtons=M.roles.map((name,i)=>make("types",icon(i)+name,()=>{const q=draft[ui.selected];if(q.role!==i){q.role=i;q.mode=0;adjust(q.count);}}));
-const modeButtons=[0,1,2,3,4,5].map(i=>make("modes","",()=>{draft[ui.selected].mode=i;picked=-1;editor();}));
+const modeButtons=[0,1,2].map(i=>make("modes","",()=>{draft[ui.selected].mode=i;picked=-1;editor();}));
 $("amount").onchange=e=>adjust(e.target.value);
 $("amount").onkeydown=e=>{if(e.key==="Enter")e.target.blur();};
 $("slider").oninput=e=>adjust(e.target.value);
@@ -3315,7 +3422,7 @@ function editor(){
   $("less").disabled=q.count<=20;$("more").disabled=q.count>=cap;
   txt("sizeRule",q.role===3?"工程兵固定 20 人":cap===20?"三队各 20 人":"每队至少 20 人");
   $("even").disabled=draft.every(t=>t.role===3)||draft.length===3;
-  txt("modeHead",q.role===3?"联盟工程":"进攻战术");txt("expense",q.role===3?"开工消耗 "+choice(q)[2]+" 建材":"出征后可切换");
+  txt("modeHead",q.role===3?"联盟工程":"交战战法");txt("expense",q.role===3?"开工消耗 "+choice(q)[2]+" 建材":"出征后可切换");
   txt("explain",choice(q)[1]+(q.role===3?"，到场后自动开工。":"。"));
   txt("intel",["按 C 接管同盟。王冠丘连粮仓，或同时夺取南北两翼，可加快得分。","敌军会优先争夺北旗。守住风车坡能赢得战功。","敌方满编步兵南下。留意北线空缺和南线回援时机。"][scenario]);
   txt("missionName",M.plans[scenario]);txt("mission",M.missions[scenario]);txt("stars",star(+get("fiveBest"+scenario)||0));
@@ -3339,15 +3446,15 @@ function select(i,track=false){
 }
 function start(){
   if(M.validate(draft))return;
-  if(!showcase)save("draft",JSON.stringify(draft));s=M.create(draft,scenario,seed);
+  if(!showcase)save("draft9",JSON.stringify(draft));s=M.create(draft,scenario,seed);
   setup=false;paused=false;speed=1;elapsed=0;keys.clear();drag=null;until=0;
   $("game").classList.remove("setup");view.reset(false);
   $("mine").replaceChildren();
   for(const g of mine().groups){
     const b=make("mine","",()=>select(g.j));b.ondblclick=()=>select(g.j,true);
   }
-  const wing=mine().groups.find(v=>v.role!==3&&M.flank(v));
-  commandUIState.panel(false);select(wing?.j??0);chime(523);flash("山脊挡箭 · 湖泊禁行 · C 指挥");
+  ui.pointer=null;
+  commandUIState.panel(false);select(0);chime(523);flash("右键敌军攻击 · 右键空地行军 · M 强制选地");
 }
 $("start").onclick=()=>start();
 function reroll(){seed=M.nextSeed(s.teams.map(t=>t.strategy).join());}
@@ -3391,7 +3498,7 @@ $("builds").onclick=e=>{
 const requests=M.lanes.map((v,i)=>make("rally",v,()=>{
   if(M.focus(s,i)){chime(640);flash("指挥已响应 · 集结"+v);hud();}
 }));
-const actions=[0,1,2,3,4,5].map(k=>make("actions","",()=>{
+const actions=[0,1,2].map(k=>make("actions","",()=>{
   const g=group();
   if(g.role===3){
     if(g.site)return engineers.issue(g,k);
@@ -3403,8 +3510,8 @@ function choose(mode){
   commandUIState.panel(false);watch.reset();following=false;
   ui.cursor=null;ui.placement=ui.placement===mode?null:mode;until=0;changed=true;hud();mark();
 }
-function issueTarget(obj){
-  if(!M.target(s,group(),obj)){flash(M.AI.guard(group())?"护卫请点据点 · M 可指定防区":"请点敌军士兵或据点 · Esc 取消");return;}
+function issueTarget(obj,unit=null){
+  if(!M.target(s,group(),obj,unit)){flash(M.AI.guard(group())?"请点敌军或据点设防":"请点敌军士兵或据点 · Esc 取消");return;}
   ui.placement=null;flash(names[ui.selected]+" · "+group().job+" "+obj.name);hud();chime();
 }
 $("cancelAim").onclick=()=>{ui.placement=null;until=0;hud();};
@@ -3480,16 +3587,16 @@ function hud(){
   for(const v of mine().groups){
     const b=$("mine").children[v.j];b.className=v===g?"on":"";
     const label='<div class="row">'+icon(v.role)+'<b>'+(v.j+1)+"　"+M.roles[v.role]+'</b></div><div class="row"><span>'+v.alive+"/"+v.count+'</span><em>'+(v.manual?"手动":"AI")+'</em></div><small>'+
-       (s.tick<v.at?"出营 "+((v.at-s.tick)/10).toFixed(1)+"s":v.broken?"溃退":v.regroup?"整队":v.role===3?v.phase:v.guardPoint?"护卫":choice(v)[0])+"</small>"+formation.bar(v);
+       (s.tick<v.at?"出营 "+((v.at-s.tick)/10).toFixed(1)+"s":v.broken?"溃退":v.regroup?"整队":v.role===3?v.phase:v.scattered?"溃散 · "+choice(v)[0]:choice(v)[0])+"</small>"+formation.bar(v);
     if(b.dataset.prev!==label){b.innerHTML=label;b.dataset.prev=label;}
   }
-  txt("orderTitle",names[g.j]+" · "+(g.role===3?"联盟工程":"进攻战术"));
+  txt("orderTitle",names[g.j]+" · "+(g.role===3?"联盟工程":"交战战法"));
   txt("orderState",g.broken?"击溃 · 无法下令":g.regroup?"暂时收拢":g.guardPoint?"守区 · 半径15":g.site?"驻地 · "+M.lanes[g.lane]:g.manual?g.enemy?"追击 · "+g.enemy.name:g.node?"争守 · "+g.node.name:"定点行军":"跟令 · "+M.lanes[g.lane]);
   for(const [i,b] of actions.entries()){
     b.hidden=!choices(g)[i];if(b.hidden)continue;b.textContent=choices(g)[i][0];b.className=g.mode===i?"on":"";
     b.disabled=!!(g.broken||g.regroup||!g.alive||g.site);b.title=choices(g)[i][1]+(g.role===3?" · "+M.works[i][2]+" 建材":"");
   }
-  txt("detail",g.site?(g.site.done?choice(g)[1]:Math.floor(g.site.progress*100)+"% · 到场工程兵持续施工"):choice(g)[1]+(g.role===3?" · "+choice(g)[2]+" 建材":""));
+  txt("detail",g.site?(g.site.done?choice(g)[1]:Math.floor(g.site.progress*100)+"% · 到场工程兵持续施工"):formation.detail(g)+(g.role===3?" · "+choice(g)[2]+" 建材":""));
   const blocked=!!(g.site||!g.alive||g.broken||g.regroup);
   $("auto").disabled=blocked||!g.manual;$("move").disabled=blocked;$("aim").disabled=blocked||g.role===3;
   $("workInfo").hidden=!g.site;
@@ -3503,12 +3610,12 @@ function hud(){
   if(ui.placement){
     const target=ui.placement==="target";
     txt("verb",names[g.j]+" · "+(target?"选择目标":$("moveName").textContent));
-    txt("instruction",target?(M.AI.guard(g)?"选旗点设防":"点红圈追击，点金色旗圈争守"):g.site?.kind===0?"点击救援范围内的地面，优先救援附近伤员":g.site?.kind===2?"选择新位置，车组将随车绕行":g.role===3?"在绿色范围内选择建设点":g.guardPoint?"点击地面设置护卫中心":"点击地面驻留，自动绕开山脊和湖泊");
+    txt("instruction",target?(M.AI.guard(g)?"点敌人或旗圈设防":"点红圈追击，点金色旗圈争守"):g.site?.kind===0?"点击救援范围内的地面，优先救援附近伤员":g.site?.kind===2?"选择新位置，车组将随车绕行":g.role===3?"在绿色范围内选择建设点":g.guardPoint?"点击地面设置护卫中心":"点击地面驻留，自动绕开山脊和湖泊");
   }
   $("flash").hidden=!!ui.placement&&performance.now()>=until;
   surface.style.cursor=ui.placement?"crosshair":"grab";
   if(performance.now()>=until)txt("flash",paused?"暂停中 · 可调整战术或单步观察":
-    g.site&&g.mode===0?"医疗站 · 已派 "+team.dispatches+" 次　送回 "+team.evacuated+" 人　治愈 "+team.recovered+" 人":g.manual?"独立行动 · Z 交回 AI":"T 选目标 · M 行军 · N 领主名");
+    g.site&&g.mode===0?"医疗站 · 已派 "+team.dispatches+" 次　送回 "+team.evacuated+" 人　治愈 "+team.recovered+" 人":g.manual?"独立行动 · Z 交回 AI":"右键攻击 / 行军 · M 强制选地");
   if(s.winner!==null&&!$("finish").open)finish();
 }
 const hitBoxes=[];
@@ -3520,14 +3627,16 @@ function pickAt(e){
   return chosen;
 }
 surface.oncontextmenu=e=>e.preventDefault();
+surface.onpointerleave=()=>{ui.pointer=null;changed=true;};
 surface.onpointerdown=e=>{
   if(setup||!e.isPrimary)return;
   surface.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,rot:e.button===2,used:false,btn:e.button};
 };
 surface.onpointermove=e=>{
   if(setup||!e.isPrimary)return;
+  ui.pointer=e.pointerType==="touch"?null:{clientX:e.clientX,clientY:e.clientY};
   ui.cursor=view.world(e.clientX,e.clientY);
-  if(!drag){if(ui.placement)changed=true;return;}
+  if(!drag){changed=true;return;}
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.used&&Math.hypot(dx,dy)<5)return;
   drag.used=true;drag.x=e.clientX;drag.y=e.clientY;watch.stop();following=false;
@@ -3537,10 +3646,13 @@ surface.onpointermove=e=>{
 surface.onpointerup=e=>{
   if(setup||!drag||!e.isPrimary)return;
   const d=drag;drag=null;if(d.used||d.btn===1)return;
-  if(d.rot&&ui.placement==="target"){$("cancelAim").click();return;}
-  if(ui.placement==="target"){
-    const at=view.world(e.clientX,e.clientY),u=watch.pick(e);
-    return issueTarget(commandUIState.pick(e)||(!M.AI.guard(group())&&(u?.side===1?u.g:pickEnemyRing(e)))||s.flags.find(f=>M.dist(f,at)<10.6));
+  if((d.rot||ui.placement==="target")&&ui.placement!=="move"&&group().role!==3){
+    const unit=snapEnemy(e);
+    if(unit)return issueTarget(unit.g,unit);
+    if(ui.placement==="target"){
+      const at=view.world(e.clientX,e.clientY);
+      return issueTarget(commandUIState.pick(e)||pickEnemyRing(e)||s.flags.find(f=>M.dist(f,at)<10.6));
+    }
   }
   if(d.rot||ui.placement){
     const p=view.world(e.clientX,e.clientY);
@@ -3616,7 +3728,7 @@ function mark(){
     pen.fillStyle="#fff";pen.fillRect(v.x-4,v.y-1,8,2);pen.fillRect(v.x-1,v.y-4,2,8);
   }
   orderPreview(g);
-  const busy=ui.placement==="target"&&!M.AI.guard(g)?enemyRings().map(v=>({...ringCenter(v),w:22*view.zoom,h:11*view.zoom+14})):[];
+  const busy=ui.placement==="target"?enemyRings().map(v=>({...ringCenter(v),w:22*view.zoom,h:11*view.zoom+14})):[];
   function badge(p,str,col,entity=null){
     if(p.x<0||p.x>innerWidth||p.y<60||p.y>innerHeight-90)return;
     const y=p.y;
@@ -3636,7 +3748,9 @@ function mark(){
     badge(p,(watch.showNames?"霜狼 ":"")+(v.j+1)+" "+M.roles[v.role]+"　"+v.alive,v===g?"#ffce70":"#9edfff",v);
   }
   engineers.draw(badge);
-  watch.draw(busy);
+  const hover=pointedEnemy(g);
+  watch.draw(busy,hover);
+  previewAttack(g,hover);
   geography(mini,false);
   const locate=q=>({x:q.x*440/210+220,y:q.z*272/130+136});
   for(const f of s.nodes){
