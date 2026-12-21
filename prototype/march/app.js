@@ -21,10 +21,11 @@ const ui={selected:0,blend:0,placement:null,cursor:null};
 const keys=new Set(),mine=()=>s.players[0],group=()=>mine().groups[ui.selected];
 const get=(key)=>{try{return localStorage.getItem("frost3."+key);}catch{return null;}};
 function save(key,v){try{localStorage.setItem("frost3."+key,v);}catch{}}
-try{const saved=M.restoreTeams(JSON.parse(get("draft")));if(saved){draft=saved;picked=M.presets.findIndex((_,i)=>JSON.stringify(M.kit(i))===JSON.stringify(saved));}}catch{}
+try{const saved=M.restoreTeams(JSON.parse(get("draft9")||get("draft")));if(saved){draft=saved;picked=M.presets.findIndex((_,i)=>JSON.stringify(M.kit(i))===JSON.stringify(saved));}}catch{}
 // 工程营演示入口预选第 1 局，保留普通入口的玩家编队。
-const showcase=new URLSearchParams(location.search).get("kit")==="engineers";
-if(showcase){picked=3;draft=M.kit(picked);seed=1;}
+const presetKey=new URLSearchParams(location.search).get("kit");
+const showcase=presetKey==="engineers"||presetKey==="tactics";
+if(showcase){picked=presetKey==="tactics"?4:3;draft=M.kit(picked);seed=1;}
 function chime(f=420){
   if(!sound||!audio)return;
   const o=audio.createOscillator(),g=audio.createGain();o.type="sine";
@@ -46,7 +47,7 @@ function distribute(){M.evenTeams(draft);picked=-1;editor();}
 $("even").onclick=distribute;
 const presetButtons=M.presets.map(([name],i)=>make("presets",name,()=>{picked=i;draft=M.kit(i);ui.selected=0;editor();}));
 const typeButtons=M.roles.map((name,i)=>make("types",icon(i)+name,()=>{const q=draft[ui.selected];if(q.role!==i){q.role=i;q.mode=0;adjust(q.count);}}));
-const modeButtons=[0,1,2,3,4,5].map(i=>make("modes","",()=>{draft[ui.selected].mode=i;picked=-1;editor();}));
+const modeButtons=[0,1,2].map(i=>make("modes","",()=>{draft[ui.selected].mode=i;picked=-1;editor();}));
 $("amount").onchange=e=>adjust(e.target.value);
 $("amount").onkeydown=e=>{if(e.key==="Enter")e.target.blur();};
 $("slider").oninput=e=>adjust(e.target.value);
@@ -85,7 +86,7 @@ function editor(){
   $("less").disabled=q.count<=20;$("more").disabled=q.count>=cap;
   txt("sizeRule",q.role===3?"工程兵固定 20 人":cap===20?"三队各 20 人":"每队至少 20 人");
   $("even").disabled=draft.every(t=>t.role===3)||draft.length===3;
-  txt("modeHead",q.role===3?"联盟工程":"进攻战术");txt("expense",q.role===3?"开工消耗 "+choice(q)[2]+" 建材":"出征后可切换");
+  txt("modeHead",q.role===3?"联盟工程":"交战战法");txt("expense",q.role===3?"开工消耗 "+choice(q)[2]+" 建材":"出征后可切换");
   txt("explain",choice(q)[1]+(q.role===3?"，到场后自动开工。":"。"));
   txt("intel",["按 C 接管同盟。王冠丘连粮仓，或同时夺取南北两翼，可加快得分。","敌军会优先争夺北旗。守住风车坡能赢得战功。","敌方满编步兵南下。留意北线空缺和南线回援时机。"][scenario]);
   txt("missionName",M.plans[scenario]);txt("mission",M.missions[scenario]);txt("stars",star(+get("fiveBest"+scenario)||0));
@@ -109,15 +110,15 @@ function select(i,track=false){
 }
 function start(){
   if(M.validate(draft))return;
-  if(!showcase)save("draft",JSON.stringify(draft));s=M.create(draft,scenario,seed);
+  if(!showcase)save("draft9",JSON.stringify(draft));s=M.create(draft,scenario,seed);
   setup=false;paused=false;speed=1;elapsed=0;keys.clear();drag=null;until=0;
   $("game").classList.remove("setup");view.reset(false);
   $("mine").replaceChildren();
   for(const g of mine().groups){
     const b=make("mine","",()=>select(g.j));b.ondblclick=()=>select(g.j,true);
   }
-  const wing=mine().groups.find(v=>v.role!==3&&M.flank(v));
-  commandUIState.panel(false);select(wing?.j??0);chime(523);flash("山脊挡箭 · 湖泊禁行 · C 指挥");
+  ui.pointer=null;
+  commandUIState.panel(false);select(0);chime(523);flash("右键敌军攻击 · 右键空地行军 · M 强制选地");
 }
 $("start").onclick=()=>start();
 function reroll(){seed=M.nextSeed(s.teams.map(t=>t.strategy).join());}
@@ -161,7 +162,7 @@ $("builds").onclick=e=>{
 const requests=M.lanes.map((v,i)=>make("rally",v,()=>{
   if(M.focus(s,i)){chime(640);flash("指挥已响应 · 集结"+v);hud();}
 }));
-const actions=[0,1,2,3,4,5].map(k=>make("actions","",()=>{
+const actions=[0,1,2].map(k=>make("actions","",()=>{
   const g=group();
   if(g.role===3){
     if(g.site)return engineers.issue(g,k);
@@ -173,8 +174,8 @@ function choose(mode){
   commandUIState.panel(false);watch.reset();following=false;
   ui.cursor=null;ui.placement=ui.placement===mode?null:mode;until=0;changed=true;hud();mark();
 }
-function issueTarget(obj){
-  if(!M.target(s,group(),obj)){flash(M.AI.guard(group())?"护卫请点据点 · M 可指定防区":"请点敌军士兵或据点 · Esc 取消");return;}
+function issueTarget(obj,unit=null){
+  if(!M.target(s,group(),obj,unit)){flash(M.AI.guard(group())?"请点敌军或据点设防":"请点敌军士兵或据点 · Esc 取消");return;}
   ui.placement=null;flash(names[ui.selected]+" · "+group().job+" "+obj.name);hud();chime();
 }
 $("cancelAim").onclick=()=>{ui.placement=null;until=0;hud();};
@@ -250,16 +251,16 @@ function hud(){
   for(const v of mine().groups){
     const b=$("mine").children[v.j];b.className=v===g?"on":"";
     const label='<div class="row">'+icon(v.role)+'<b>'+(v.j+1)+"　"+M.roles[v.role]+'</b></div><div class="row"><span>'+v.alive+"/"+v.count+'</span><em>'+(v.manual?"手动":"AI")+'</em></div><small>'+
-       (s.tick<v.at?"出营 "+((v.at-s.tick)/10).toFixed(1)+"s":v.broken?"溃退":v.regroup?"整队":v.role===3?v.phase:v.guardPoint?"护卫":choice(v)[0])+"</small>"+formation.bar(v);
+       (s.tick<v.at?"出营 "+((v.at-s.tick)/10).toFixed(1)+"s":v.broken?"溃退":v.regroup?"整队":v.role===3?v.phase:v.scattered?"溃散 · "+choice(v)[0]:choice(v)[0])+"</small>"+formation.bar(v);
     if(b.dataset.prev!==label){b.innerHTML=label;b.dataset.prev=label;}
   }
-  txt("orderTitle",names[g.j]+" · "+(g.role===3?"联盟工程":"进攻战术"));
+  txt("orderTitle",names[g.j]+" · "+(g.role===3?"联盟工程":"交战战法"));
   txt("orderState",g.broken?"击溃 · 无法下令":g.regroup?"暂时收拢":g.guardPoint?"守区 · 半径15":g.site?"驻地 · "+M.lanes[g.lane]:g.manual?g.enemy?"追击 · "+g.enemy.name:g.node?"争守 · "+g.node.name:"定点行军":"跟令 · "+M.lanes[g.lane]);
   for(const [i,b] of actions.entries()){
     b.hidden=!choices(g)[i];if(b.hidden)continue;b.textContent=choices(g)[i][0];b.className=g.mode===i?"on":"";
     b.disabled=!!(g.broken||g.regroup||!g.alive||g.site);b.title=choices(g)[i][1]+(g.role===3?" · "+M.works[i][2]+" 建材":"");
   }
-  txt("detail",g.site?(g.site.done?choice(g)[1]:Math.floor(g.site.progress*100)+"% · 到场工程兵持续施工"):choice(g)[1]+(g.role===3?" · "+choice(g)[2]+" 建材":""));
+  txt("detail",g.site?(g.site.done?choice(g)[1]:Math.floor(g.site.progress*100)+"% · 到场工程兵持续施工"):formation.detail(g)+(g.role===3?" · "+choice(g)[2]+" 建材":""));
   const blocked=!!(g.site||!g.alive||g.broken||g.regroup);
   $("auto").disabled=blocked||!g.manual;$("move").disabled=blocked;$("aim").disabled=blocked||g.role===3;
   $("workInfo").hidden=!g.site;
@@ -273,12 +274,12 @@ function hud(){
   if(ui.placement){
     const target=ui.placement==="target";
     txt("verb",names[g.j]+" · "+(target?"选择目标":$("moveName").textContent));
-    txt("instruction",target?(M.AI.guard(g)?"选旗点设防":"点红圈追击，点金色旗圈争守"):g.site?.kind===0?"点击救援范围内的地面，优先救援附近伤员":g.site?.kind===2?"选择新位置，车组将随车绕行":g.role===3?"在绿色范围内选择建设点":g.guardPoint?"点击地面设置护卫中心":"点击地面驻留，自动绕开山脊和湖泊");
+    txt("instruction",target?(M.AI.guard(g)?"点敌人或旗圈设防":"点红圈追击，点金色旗圈争守"):g.site?.kind===0?"点击救援范围内的地面，优先救援附近伤员":g.site?.kind===2?"选择新位置，车组将随车绕行":g.role===3?"在绿色范围内选择建设点":g.guardPoint?"点击地面设置护卫中心":"点击地面驻留，自动绕开山脊和湖泊");
   }
   $("flash").hidden=!!ui.placement&&performance.now()>=until;
   surface.style.cursor=ui.placement?"crosshair":"grab";
   if(performance.now()>=until)txt("flash",paused?"暂停中 · 可调整战术或单步观察":
-    g.site&&g.mode===0?"医疗站 · 已派 "+team.dispatches+" 次　送回 "+team.evacuated+" 人　治愈 "+team.recovered+" 人":g.manual?"独立行动 · Z 交回 AI":"T 选目标 · M 行军 · N 领主名");
+    g.site&&g.mode===0?"医疗站 · 已派 "+team.dispatches+" 次　送回 "+team.evacuated+" 人　治愈 "+team.recovered+" 人":g.manual?"独立行动 · Z 交回 AI":"右键攻击 / 行军 · M 强制选地");
   if(s.winner!==null&&!$("finish").open)finish();
 }
 const hitBoxes=[];
@@ -290,14 +291,16 @@ function pickAt(e){
   return chosen;
 }
 surface.oncontextmenu=e=>e.preventDefault();
+surface.onpointerleave=()=>{ui.pointer=null;changed=true;};
 surface.onpointerdown=e=>{
   if(setup||!e.isPrimary)return;
   surface.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,rot:e.button===2,used:false,btn:e.button};
 };
 surface.onpointermove=e=>{
   if(setup||!e.isPrimary)return;
+  ui.pointer=e.pointerType==="touch"?null:{clientX:e.clientX,clientY:e.clientY};
   ui.cursor=view.world(e.clientX,e.clientY);
-  if(!drag){if(ui.placement)changed=true;return;}
+  if(!drag){changed=true;return;}
   let dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.used&&Math.hypot(dx,dy)<5)return;
   drag.used=true;drag.x=e.clientX;drag.y=e.clientY;watch.stop();following=false;
@@ -307,10 +310,13 @@ surface.onpointermove=e=>{
 surface.onpointerup=e=>{
   if(setup||!drag||!e.isPrimary)return;
   const d=drag;drag=null;if(d.used||d.btn===1)return;
-  if(d.rot&&ui.placement==="target"){$("cancelAim").click();return;}
-  if(ui.placement==="target"){
-    const at=view.world(e.clientX,e.clientY),u=watch.pick(e);
-    return issueTarget(commandUIState.pick(e)||(!M.AI.guard(group())&&(u?.side===1?u.g:pickEnemyRing(e)))||s.flags.find(f=>M.dist(f,at)<10.6));
+  if((d.rot||ui.placement==="target")&&ui.placement!=="move"&&group().role!==3){
+    const unit=snapEnemy(e);
+    if(unit)return issueTarget(unit.g,unit);
+    if(ui.placement==="target"){
+      const at=view.world(e.clientX,e.clientY);
+      return issueTarget(commandUIState.pick(e)||pickEnemyRing(e)||s.flags.find(f=>M.dist(f,at)<10.6));
+    }
   }
   if(d.rot||ui.placement){
     const p=view.world(e.clientX,e.clientY);
@@ -386,7 +392,7 @@ function mark(){
     pen.fillStyle="#fff";pen.fillRect(v.x-4,v.y-1,8,2);pen.fillRect(v.x-1,v.y-4,2,8);
   }
   orderPreview(g);
-  const busy=ui.placement==="target"&&!M.AI.guard(g)?enemyRings().map(v=>({...ringCenter(v),w:22*view.zoom,h:11*view.zoom+14})):[];
+  const busy=ui.placement==="target"?enemyRings().map(v=>({...ringCenter(v),w:22*view.zoom,h:11*view.zoom+14})):[];
   function badge(p,str,col,entity=null){
     if(p.x<0||p.x>innerWidth||p.y<60||p.y>innerHeight-90)return;
     const y=p.y;
@@ -406,7 +412,9 @@ function mark(){
     badge(p,(watch.showNames?"霜狼 ":"")+(v.j+1)+" "+M.roles[v.role]+"　"+v.alive,v===g?"#ffce70":"#9edfff",v);
   }
   engineers.draw(badge);
-  watch.draw(busy);
+  const hover=pointedEnemy(g);
+  watch.draw(busy,hover);
+  previewAttack(g,hover);
   geography(mini,false);
   const locate=q=>({x:q.x*440/210+220,y:q.z*272/130+136});
   for(const f of s.nodes){

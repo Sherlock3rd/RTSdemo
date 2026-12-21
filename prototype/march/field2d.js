@@ -90,7 +90,10 @@ function makeFlat(canvas){
       for(const u of s.units)if(u.out){
         if(u.job?.cart){box(u.x-1,u.z,2.8,1.9,"#fcf4d6");box(u.x-1,u.z,.36,1.6,"#148357");box(u.x-1,u.z,1.6,.36,"#148357");}
         if(u.loaded||u.healing)continue;
-        if(u.hp)person(u.x,u.z,u.role,u.side,!u.g.p.id&&u.g.j===ui.selected,u.face);
+        if(u.hp){
+          if(u.height)disc(u.x,u.z,.65,"#38362e");
+          person(u.x,u.z-(u.height||0),u.role===2&&u.g.mode===2?0:u.role,u.side,!u.g.p.id&&u.g.j===ui.selected,u.face);
+        }
         else if(!u.healing&&u.until>s.tick)disc(u.x,u.z,.4,"#8b969e");
       }
       for(const f of s.fx)disc(f.x,f.z,f.kind===2?5.8:f.kind===1?2.8:2,f.site?"#eb96265a":"#49ca8fbc");

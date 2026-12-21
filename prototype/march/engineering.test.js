@@ -57,23 +57,30 @@ test("投石车 20 人与 10 人的拆解、移动、部署和装填效率为两
 });
 test("实战两军派出护卫，手动转场保留工程队、建材与车体，途中停火",()=>{
   const s=setup(),g=s.groups[2];
-  while(s.tick<420)M.step(s);
+  const witnessed=[new Set(),new Set()];
+  function observe(){
+    M.step(s);
+    for(const site of s.buildings)for(const q of site.escorts)
+      if(M.dist(q.actual,q.escort.at)<10)witnessed[site.side].add(q.escort.job);
+  }
+  while(s.tick<420)observe();
   const b=g.site,cost=g.p.cost,shots=b.shots;
   for(const side of [0,1]){
     const jobs=new Set();
     for(const site of s.buildings.filter(v=>v.side===side)){
       for(const q of site.escorts){
         a.ok(q.g.p.id&&q.g.role!==3);a.equal(q.escort.b,site);
-        if(M.dist(q.actual,q.escort.at)<10)jobs.add(q.escort.job);
+        jobs.add(q.escort.job);
       }
     }
     a.deepEqual(jobs,new Set(["护车","守站","护送"]));
   }
   a.ok(!S.order(s,g,"转移",s.flags[1]));a.ok(S.order(s,g,"转移",{x:-63,z:13}));
   while(s.tick<740){
-    M.step(s);if(b.stage)a.equal(b.shots,shots);
+    observe();if(b.stage)a.equal(b.shots,shots);
     a.ok(!M.terrain.at(b));a.ok(M.dist(b,g)<.01);
   }
+  for(const actual of witnessed)a.deepEqual(actual,new Set(["护车","守站","护送"]));
   a.equal(g.site,b);a.equal(b.stage,null);a.equal(b.relocations,1);
   a.equal(b.hands,20);a.equal(g.p.cost,cost);a.equal(s.units.length,600);
   a.ok(M.dist(b,{x:-63,z:13})<.2);
@@ -97,7 +104,7 @@ test("推车途中停站会解除车上及待接伤员的占用，不能隔空�
   a.ok(g.units.every(u=>!u.job));a.equal(s.teams[0].evacuated,0);
 });
 test("工程营自动局实测前后双塔、溃兵安抚、随行护送与 AI 主动转场",()=>{
-  const s=M.create(M.kit(3),0,1),[station,tower,car]=s.players[0].groups;
+  const s=M.create(M.kit(3),0,2),[station,tower,car]=s.players[0].groups;
   let accompanied=0,forward=false;
   while(s.winner===null){
     M.step(s);

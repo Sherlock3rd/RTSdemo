@@ -50,7 +50,36 @@ function ringCenter(v){
   return view.screen(best||a,.4);
 }
 function enemyRings(){
-  return s.teams[1].groups.filter(v=>v.alive&&s.tick>=v.at&&v.units.some(M.AI.ready));
+  return s.teams[1].groups.filter(v=>v.alive&&s.tick>=v.at&&v.units.some(u=>u.out&&M.AI.ready(u)));
+}
+// 只在屏幕空间比较在场敌人。友军和倒地者不会截获攻击指令。
+function enemyScreen(u){
+  const blend=ui.blend;
+  return view.screen({x:u.x+((u.px??u.x)-u.x)*blend,z:u.z+((u.pz??u.z)-u.z)*blend},
+    (u.height||0)+(u.role===1?1.1:.65));
+}
+function snapEnemy(e){
+  let best=null,d=Math.min(23,11+view.zoom*3)**2;
+  for(const u of s.teams[1].units){
+    if(!u.out||!M.AI.ready(u))continue;
+    const p=enemyScreen(u);
+    const gap=(p.x-e.clientX)**2+(p.y-e.clientY)**2;
+    if(gap<d){d=gap;best=u;}
+  }
+  return best;
+}
+function pointedEnemy(g){
+  if(!ui.pointer||drag||ui.placement==="move"||g.role===3||g.broken||g.regroup||!g.alive)return null;
+  return snapEnemy(ui.pointer);
+}
+function previewAttack(g,u){
+  surface.style.cursor=u||ui.placement?"crosshair":"grab";
+  if(!u)return;
+  const p=enemyScreen(u);
+  pen.save();pen.strokeStyle="#ff4c33";pen.lineWidth=3;
+  pen.beginPath();pen.arc(p.x,p.y,12,0,Math.PI*2);pen.stroke();
+  label({x:M.clamp(p.x,115,innerWidth-115),y:Math.max(80,p.y-32)},(M.AI.guard(g)?"拦截 ":"攻击 ")+u.g.name+" · "+M.roles[u.role]+" · "+u.state,"#ffb19c");
+  pen.restore();
 }
 function pickEnemyRing(e){
   let best=null,d=1;
@@ -64,7 +93,7 @@ function orderPreview(g){
   if(!ui.placement)return;
   if(ui.placement==="target"){
     for(const f of s.flags)formation.zone(f,10.6,"#ffd778","#ffe18138");
-    if(!M.AI.guard(g))for(const v of enemyRings()){
+    for(const v of enemyRings()){
       const p=ringCenter(v);
       pen.beginPath();pen.ellipse(p.x,p.y,22*view.zoom,11*view.zoom,0,0,7);
       pen.lineWidth=2;pen.strokeStyle="#a82c19";pen.stroke();

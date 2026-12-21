@@ -25,8 +25,7 @@ function createStrategy(dist){
     }))};
   }
   function tactic(p,role){
-    const f=p.flank?3:1;
-    return [[1,4,2],[0,5,5],[2,0,1],[5,5,0],[p.flank?4:3,f,p.flank?4:3]][p.type][role];
+    return [[1,1,2],[2,2,0],[1,0,1],[0,2,0],[p.flank?1:0,p.flank?1:0,1]][p.type][role];
   }
   function lineup(team,n,roster,scenario){
     const p=team.profiles[n];
@@ -40,9 +39,10 @@ function createStrategy(dist){
     const p=g.p.profile,k=tactic(p,g.role);
     if(s.tick===0)return k;
     const enemies=s.teams[1-g.side].groups.filter(v=>v.alive&&v.role<3&&dist(v,node)<23);
-    if(g.role===1&&enemies.some(v=>v.role===2)&&p.type!==1)return 5;
-    if(g.role!==1&&enemies.some(v=>v.role===1)&&p.type!==0)return 5;
-    if(node.owner===g.side&&p.type!==2)return [0,0,2][g.role];
+    if(g.role===2&&enemies.some(v=>dist(v,g)<6))return 2;
+    if(node.owner===g.side&&p.type!==2)return [2,2,0][g.role];
+    if(g.role===1&&enemies.some(v=>v.role===2))return 1;
+    if(g.role===0&&enemies.some(v=>v.role===1))return 0;
     return k;
   }
   function priority(s,t,f){
@@ -57,7 +57,7 @@ function createStrategy(dist){
     return (s.tick===0?tilt:tilt*.47)+t.profiles[0].bias[id]*.65+(pushed&&id===home?15:0);
   }
   function available(p){
-    return p.groups.some(g=>g.role!==3&&g.alive&&!g.manual&&!g.guardPoint&&!g.broken&&!g.regroup);
+    return p.groups.some(g=>g.role!==3&&g.alive&&!g.manual&&!(g.guardPoint&&!p.id)&&!g.broken&&!g.regroup);
   }
   function assign(s,t,main){
     const home=3+t.side,enemy=4-t.side,ours=s.flags[home];

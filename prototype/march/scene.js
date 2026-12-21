@@ -233,10 +233,11 @@ function makeScene(canvas){
   }
   function reset(setup=false){menu=setup;zoom=1;x=0;z=0;yaw=-.075;tilt=.91;update();}
   resize();
-  const dynamic=[...wagons,ambulance,patient,...models,...facilities,shadows,markers,floors,green,aim,fx];
-  function person(side,role,x,z,angle,phase,chosen,scale=1,lean=0){
+  const swords=Array.from({length:6},(_,i)=>buffer(bake(()=>A.soldier(i>=3?1:0,4,i%3)),mat,300));
+  const dynamic=[...swords,...wagons,ambulance,patient,...models,...facilities,shadows,markers,floors,green,aim,fx];
+  function person(side,role,x,z,angle,phase,chosen,scale=1,lean=0,height=0){
     const horse=role===1;
-    put(models[side*12+role*3+phase],x,.085,z,-angle,scale,scale,scale,0,lean);
+    put(role===4?swords[side*3+phase]:models[side*12+role*3+phase],x,.085+height,z,-angle,scale,scale,scale,0,lean);
     put(shadows,x+.19,.097,z-.085,.34,(horse?.99:.61)*scale,1,.4*scale);
     if(chosen)put(markers,x,.105,z,0,.54*scale,1,.54*scale);
   }
@@ -275,7 +276,8 @@ function makeScene(canvas){
         }
         const gait=u.moving?1+(Math.floor(time*5+u.i)%2):0;
         const lunge=Math.max(0,1-(s.tick-u.attack)*.36);
-        person(u.side,u.role,xx,zz,u.facing,gait,u.g.p.id===0&&u.g.j===ui.selected,1,-lunge*.21);
+        person(u.side,u.role===2&&u.g.mode===2?4:u.role,xx,zz,u.facing,gait,u.g.p.id===0&&u.g.j===ui.selected,1,
+          u.flight?-(u.height||0)*.42:-lunge*.21,u.height||0);
         if(u.job?.cart){
           const x=xx-Math.cos(u.face)*1.47,z=zz-Math.sin(u.face)*1.47;
           put(ambulance,x,.02,z,-u.face,.72);

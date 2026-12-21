@@ -11,12 +11,17 @@ function loss(count,age=0){
   }
   return {s,g};
 }
-test("同队分两路，一组开始交战时另一组仍有独立路线和目标",()=>{
-  const s=fixture(M.kit(4)),g=s.groups[1];run(s,260);
-  const [front,wing]=g.sections;
-  a.equal(front.task,"牵制");a.ok(front.units.some(u=>u.attack>0));
-  a.equal(wing.task,"穿越");a.ok(wing.route);a.equal(front.route,null);
-  a.ok(M.dist(front.actual,wing.actual)>15);
+test("游击同刻分选不同队伍，独立接战与回撤",()=>{
+  const s=fixture([{count:20,role:1,mode:0}]),g=s.groups[0];
+  const [front,wing]=g.sections,foes=s.teams[1].groups.filter(v=>!v.at).slice(0,2);
+  for(const [i,q] of g.sections.entries()){
+    Object.assign(q,{x:-60,z:i*12});
+    for(const u of q.units)Object.assign(u,{out:true,x:-60,z:i*12});
+    Object.assign(foes[i].units[0],{x:-59+i*9,z:i*12,out:true});
+  }
+  M.step(s);a.equal(front.enemy.g,foes[0]);a.equal(wing.enemy.g,foes[1]);
+  run(s,7);a.equal(front.task,"回撤");a.equal(wing.task,"袭扰");
+  a.ok(front.units.some(u=>u.attack>0&&u.x<-60));a.ok(wing.actual.x>-60);
   a.deepEqual(g.sections.flatMap(q=>q.units),g.units);
   for(const count of [20,30,40,60]){
     const t=fixture([{count,role:0,mode:0}]);
@@ -24,14 +29,15 @@ test("同队分两路，一组开始交战时另一组仍有独立路线和目�
   }
 });
 test("冲阵在正面接敌前才触发短加速，持续与冷却独立，切换命令打断",()=>{
-  const s=fixture([{count:20,role:1,mode:4}]),g=s.groups[0],q=g.sections[0],v=s.teams[1].units[0];
+  const s=fixture([{count:20,role:1,mode:1}]),g=s.groups[0],q=g.sections[0],v=s.teams[1].units[0];
   const start={x:q.x,z:q.z};
   a.equal(g.sections.length,1);s.tick=1;AI.move(s,g);
   a.ok(Math.abs(M.dist(start,q)-7.6*.55*.1)<.0001);a.equal(g.burst,0);
   Object.assign(v,{out:true,x:q.actual.x+8,z:q.actual.z});
   s.tick=q.next;AI.move(s,g);
-  a.equal(q.task,"冲阵");a.equal(g.burst,s.tick+23);a.equal(g.burstReady,s.tick+115);
-  M.tactic(s,g,1);a.equal(g.burst,0);a.equal(g.sections.length,2);
+  a.equal(q.task,"整理阵型");a.equal(g.burst,0);s.tick+=10;AI.move(s,g);
+  a.equal(q.task,"冲锋");a.equal(g.burst,s.tick+23);a.equal(g.burstReady,s.tick+115);
+  M.tactic(s,g,0);a.equal(g.burst,0);a.equal(g.sections.length,2);
 });
 test("护卫只派一组驱离，出圈停追，另一组留守，改令解除防区",()=>{
   const s=fixture([{count:20,role:1,mode:2}]),g=s.groups[0],v=s.teams[1].units[0];
@@ -41,22 +47,22 @@ test("护卫只派一组驱离，出圈停追，另一组留守，改令解除�
   Object.assign(v,{out:true,x:12,z:-4});
   s.tick=5;AI.move(s,g);
   const [q,b]=g.sections;
-  a.equal(q.enemy,v);a.equal(q.task,"驱离");a.equal(b.task,"留守");
+  a.equal(q.enemy,v);a.equal(q.task,"驱离");a.equal(b.task,"巡逻");
   AI.impact(s,q.units[0],v,10);a.ok(v.repel.x>0);a.equal(v.untilRepel,19);
-  for(const u of q.units)u.x=10;
+  for(const u of q.units)u.x=11;
   v.x=16;AI.move(s,g);a.equal(q.enemy,null);a.equal(q.task,"回哨");a.deepEqual(q.goal,q.post);
   M.tactic(s,g,0);a.equal(g.guardPoint,null);
 });
-test("列盾者正面减伤，背面失去列盾减伤，背冲加重惊吓，朝向不会瞬间调头",()=>{
+test("盾阵前后均减伤，普通背击不触发冲锋，朝向不会瞬间调头",()=>{
   function hit(x,z,stride){
     const s=fixture([{count:20,role:1,mode:1}]),u=s.units[0],v=s.teams[1].units[0];
-    v.g.mode=0;
+    v.g.mode=0;v.g.x=v.g.z=0;v.g.goal={x:0,z:0};
     for(const t of [u,v]){t.x=t.section.x=0;t.z=t.section.z=0;t.out=true;}
     u.x=x;u.z=z;u.stride=stride;u.target=v;v.target=u;
     M.step(s);return [M.maxHp[0]-v.hp,v.shock];
   }
-  a.deepEqual(hit(-1,0,0),[16,0]);a.deepEqual(hit(0,1,0),[18,0]);
-  a.deepEqual(hit(1,0,0),[28,1]);a.deepEqual(hit(1,0,8),[34,2]);
+  a.deepEqual(hit(-1,0,0),[11,0]);a.deepEqual(hit(0,1,0),[12,0]);
+  a.deepEqual(hit(1,0,0),[14,1]);a.deepEqual(hit(1,0,8),[14,1]);
 });
 function isolate({friends=0,losses=0,age=0}={}){
   const {s,g}=loss(losses,age),u=g.units[9],v=s.teams[1].units[0];
@@ -113,12 +119,15 @@ test("整队暂停争旗、出手及改令，8 秒后重新受控，冷却期间
 });
 
 test("南林驰援第一队从动摇到部分逃离再到全队击溃，提前整队有效",()=>{
-  for(const order of [0,553,1118]){
-    const s=M.create(M.kit(),2,8),g=s.groups[0];run(s,553);
+  for(const order of [0,538,698]){
+    const s=M.create(M.kit(),2,1),g=s.groups[0];run(s,538);
     a.ok(g.units.some(u=>u.hp&&u.morale<45));
-    if(order){run(s,order);a.ok(AI.regroup(s,g));}
-    if(!order){run(s,1118);a.ok(g.fleeing>0&&g.fleeing<g.alive&&!g.broken);}
-    run(s,1162);a.equal(g.breaks,order===553?0:1);
-    if(!order){run(s,1250);a.equal(g.rallies,1);}
+    if(order===538)a.ok(AI.regroup(s,g));
+    if(order!==538){
+      run(s,698);a.ok(g.fleeing>0&&g.fleeing<g.alive&&!g.broken);
+      a.ok(g.scattered);if(order===698)a.ok(!AI.regroup(s,g));
+    }
+    run(s,740);a.equal(g.breaks,order===538?0:1);
+    if(!order){run(s,820);a.equal(g.rallies,1);a.ok(g.scattered);}
   }
 });

@@ -38,11 +38,11 @@ test("指挥集结影响友军任务，个人改令不被强制覆盖，可重�
   a.ok(M.resume(s,g));a.equal(g.manual,false);a.equal(g.lane,s.players[0].lane);
   a.ok(!M.manual(s,ally,before));
 });
-test("步骑弓各六种战术，工程无战术，不得跨兵种下令",()=>{
+test("步骑弓各三种战术，工程无战术，不得跨兵种下令",()=>{
   for(let role=0;role<4;role++){
     const s=fixture([{role,count:role===3?20:60,mode:0}]),g=s.groups[0];
-    for(let k=0;k<6;k++)a.equal(M.tactic(s,g,k),role!==3);
-    a.ok(!M.tactic(s,g,6));a.equal(M.project(s,g,0),role===3);
+    for(let k=0;k<3;k++)a.equal(M.tactic(s,g,k),role!==3);
+    a.ok(!M.tactic(s,g,3)&&!M.tactic(s,g,5));a.equal(M.project(s,g,0),role===3);
   }
 });
 test("施工按到场人力推进，联盟建材进出守恒，同一工程不重复收费",()=>{
@@ -67,8 +67,8 @@ test("医疗站派既有工程兵救援，经历接应、拖带、站内治疗�
   const plain=fixture(M.kit(1));run(plain,50);a.equal(plain.teams[0].recovered,0);
 });
 test("同一编制在不同敌方指挥下出现反转，结算冻结",()=>{
-  for(const scenario of [0,1]){
-    const s=fixture(M.kit(),scenario);run(s,300);a.equal(s.winner,scenario===0?1:0);
+  for(const scenario of [0,2]){
+    const s=M.create(M.kit(),scenario,5);run(s,300);a.equal(s.winner,scenario===0?1:0);
     const tick=s.tick;M.step(s);a.equal(s.tick,tick);
   }
 });
@@ -83,7 +83,7 @@ test("补给只消耗一次，持续十二秒，共享冷却，救援出勤次�
   run(s,58);a.equal(M.supply(s,b),t.initial+t.income-185>=30);
 });
 test("同局五秒集结改变战果，结算仍保留次要战功",()=>{
-  const s=fixture(),control=fixture();run(s,5);a.ok(M.focus(s,1));run(s,35);
+  const s=fixture(),control=fixture();run(s,5);a.ok(M.focus(s,2));run(s,35);
   a.equal(s.teams[0].issued,350);a.ok(!M.focus(s,0));
   run(s,300);run(control,300);a.equal(control.winner,1);a.equal(s.winner,0);
   a.deepEqual(control.stars,[false,true,true]);a.ok(s.stars[0]);a.ok(!M.focus(s,1));
@@ -95,44 +95,27 @@ test("战术真正改变阵宽、行进路线、出手时机，工程选址不�
     return Math.max(...z)-Math.min(...z);
   };
   a.ok(width(single(0,0))>width(single(0,1)));
-  const direct=single(1,0),flank=single(1,1);
-  run(direct,18);run(flank,18);a.ok(Math.abs(flank.groups[0].sections[1].actual.z-direct.groups[0].sections[1].actual.z)>5);
-  const volley=single(2,0),moving=single(2,1);
-  run(volley,42);run(moving,42);
-  const times=s=>s.groups[0].units.filter(u=>u.attack>0).map(u=>u.attack+u.section.id*6);
-  a.ok(times(volley).length&&times(volley).every(t=>t%24===0));
-  a.ok(times(moving).some(t=>t%24!==0));
+  const raid=single(1,0),charge=single(1,1);
+  a.equal(raid.groups[0].sections.length,4);a.equal(charge.groups[0].sections.length,1);
+  const volley=single(2,0),scatter=single(2,1);
+  run(volley,42);run(scatter,42);
+  const times=s=>new Set(s.groups[0].units.filter(u=>u.attack>0).map(u=>u.attack));
+  a.ok(times(volley).size>0);a.ok(times(scatter).size>times(volley).size);
   const s=fixture(),t=s.teams[0];run(s,5);
   a.ok(M.project(s,s.groups[2],2));a.equal(t.issued,0);
   a.ok(M.manual(s,s.groups[0],{x:-8,z:11}));a.ok(M.resume(s,s.groups[0]));a.equal(t.issued,0);
 });
 
-test("同一起点的骑队在北侧和南侧实际绕过旗线，接触不同于游击",()=>{
-  const first=mode=>{
-    const d=M.kit(4);d[1].mode=mode;
-    const s=fixture(d),g=s.groups[1].sections[1],z=[];
-    while(s.tick<700&&s.winner===null){
-      M.step(s);z.push(g.actual.z);
-      const u=g.units.find(v=>v.attack===s.tick);
-      if(u)return {x:u.x,role:u.target.role,z,tick:s.tick};
-    }
-    a.fail("未接敌");
-  };
-  const front=first(0),north=first(1),south=first(3);
-  a.ok(Math.min(...north.z)<-16&&Math.max(...south.z)>16);
-  a.ok(front.x<4&&front.role===1);
-  for(const v of [north,south])a.ok(v.x>12&&v.tick>front.tick+20);
-});
-test("选目标保留绕后战术，定点行军取消绕后，扩展边界可达",()=>{
-  const s=fixture(M.kit(4)),g=s.groups[1];
-  run(s,5);a.ok(M.target(s,g,s.flags[2]));run(s,6);
-  a.ok(g.sections[1].route.path[0].z<30);a.ok(M.tactic(s,g,3));M.step(s);
-  a.ok(g.sections[1].route.path[0].z>45);a.ok(M.manual(s,g,{x:-75,z:0}));M.step(s);a.equal(g.sections[1].route,null);a.equal(g.mode,3);
+test("选敌锁定与强制行军互斥，旧战法存档可恢复，边界可达",()=>{
+  const s=fixture(M.kit(4)),g=s.groups[1];run(s,5);
+  const u=s.teams[1].units[0];a.ok(M.target(s,g,u.g,u));a.equal(g.mark,u);
+  a.ok(M.manual(s,g,{x:-75,z:0}));a.equal(g.mark,null);a.equal(g.enemy,null);
+  const old=M.kit(4);old[2].mode=5;a.ok(!M.validate(M.restoreTeams(old)));
   a.deepEqual(M.dot(120,90),{x:99,z:60});a.ok(M.manual(s,g,{x:-94,z:-56}));run(s,34);
   a.ok(g.sections.every(q=>M.dist(q.actual,g.goal)<4));
 });
 test("同队士兵使用独立记忆、分支和目标，倒地后仍能追查决定",()=>{
-  const s=fixture(M.kit(4));run(s,21.8);const g=s.groups[1];
+  const s=fixture(M.kit(4));run(s,28.1);const g=s.groups[1];
   a.equal(new Set(s.units.map(u=>u.brain)).size,s.units.length);
   a.ok(new Set(g.units.map(u=>u.brain.branch)).size>=3);
   a.ok(new Set(g.units.filter(u=>u.target).map(u=>u.target.id)).size>1);
@@ -141,14 +124,14 @@ test("同队士兵使用独立记忆、分支和目标，倒地后仍能追查�
     a.equal(u.brain.trace[0].state,u.state);
   }
 });
-test("同为绕后队，第八秒选风车坡或王冠丘可改变战局",()=>{
+test("同为三军协同，第八秒选风车坡或王冠丘可改变战局",()=>{
   for(const lane of [0,1]){
     const s=fixture(M.kit(4));run(s,8);a.ok(M.order(s,lane,"push"));run(s,300);
     a.equal(s.winner,lane===1?0:1);
   }
 });
 test("均衡队首次受击到倒地的中位数显著高于旧版 3.8 秒",()=>{
-  const s=M.create(M.kit(),0,5),first=new Map(),down=new Set(),durations=[];
+  const s=M.create(M.kit(),0,2),first=new Map(),down=new Set(),durations=[];
   while(s.winner===null){
     M.step(s);
     for(const u of s.units){

@@ -74,7 +74,7 @@ function observer(){
     if(full){pen.fillStyle=u.hp<M.maxHp[u.role]*.3?"#ff7853":"#79e3af";pen.fillRect(x-r,y+6,2*r*u.hp/M.maxHp[u.role],2);}
     tags.push({x,y,r,u});
   }
-  function draw(busy){
+  function draw(busy,attackHover){
     tags.length=0;
     pen.save();
     pen.font="bold 11px Microsoft YaHei,sans-serif";
@@ -116,7 +116,7 @@ function observer(){
       const h=project(u,u.role===1?2.5:1.95);
       label({x:h.x,y:h.y-12},uid(u)+" · "+u.state,"#ffde83");
     }
-    if(pointer&&!ui.placement&&!drag&&mode!==2){
+    if(!attackHover&&pointer&&!ui.placement&&!drag&&mode!==2){
       const v=pick(pointer);
       if(v&&v!==unit){
         const a=project(v,.35);
