@@ -118,3 +118,35 @@ test("工程营自动局实测前后双塔、溃兵安抚、随行护送与 AI �
   a.ok(accompanied>10&&station.site.cartSaved>0&&station.site.saved>0);
   a.ok(forward&&car.site.relocations>0&&car.site.shots>0);
 });
+
+test("无工程编队由三位 AI 队友分别带齐医疗站、防御塔与投石车，不挤占玩家兵额",()=>{
+  const partial=[{role:2,count:21,mode:1}],baseline=M.kit();
+  for(let seed=1;seed<=12;seed++){
+    const scenario=seed%3,normal=M.create(baseline,scenario,seed);
+    const roster=t=>t.groups.map(g=>[g.p.id,g.role,g.mode,g.count]);
+    for(const list of [M.kit(1),M.kit(2),M.kit(4),partial]){
+      const original=structuredClone(list),s=M.create(list,scenario,seed),[blue,red]=s.teams;
+      a.deepEqual(s.players[0].groups.map(({role,mode,count})=>({role,mode,count})),original);
+      a.deepEqual(list,original);
+      const crews=blue.groups.filter(g=>g.role===3);
+      a.deepEqual(crews.map(g=>g.mode).sort(),[0,1,2]);
+      a.equal(new Set(crews.map(g=>g.p.id)).size,3);
+      a.ok(crews.every(g=>g.p.id&&g.count===20));
+      for(const p of blue.players.slice(1)){a.equal(M.validate(p.groups),"");a.equal(p.units.length,60);}
+      a.deepEqual(roster(red),roster(normal.teams[1]));
+      a.equal(blue.stock,160);
+    }
+    for(const mode of [0,1,2]){
+      const s=M.create([{role:3,mode,count:20}],scenario,seed);
+      a.deepEqual(roster(s.teams[0]).filter(v=>v[0]),roster(normal.teams[0]).filter(v=>v[0]));
+    }
+  }
+});
+test("三军协同开局 AI 用共享建材实际完成三项工程",()=>{
+  const s=M.create(M.kit(4),0,1),t=s.teams[0];
+  while(s.tick<600)M.step(s);
+  const sites=s.buildings.filter(b=>!b.side&&b.done&&b.g.p.id);
+  a.deepEqual(sites.map(b=>b.kind).sort(),[0,1,2]);
+  a.equal(t.spent,155);a.equal(t.stock,t.initial+t.income-t.spent);
+  a.equal(s.players[0].cost,0);a.equal(s.units.length,600);
+});

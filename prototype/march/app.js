@@ -62,6 +62,10 @@ function editor(){
   txt("blueStyle","蓝盟 · "+s.teams[0].strategy);
   txt("redStyle","赤盟 · "+s.teams[1].strategy);
   txt("compactMatch",s.teams[0].strategy+"　对阵　"+s.teams[1].strategy);
+  const engineers=s.teams[0].groups.filter(g=>g.role===3);
+  $("aiWorks").hidden=engineers.some(g=>!g.p.id);
+  if(!$("aiWorks").hidden)html("aiWorks","<b>AI 工程</b>"+engineers.sort((a,b)=>a.mode-b.mode)
+    .map(g=>"<span>"+g.p.name+" · "+choice(g)[0]+"</span>").join(""));
   txt("used",sum());txt("reserve",left+" 人留营 · 间隔 2.4 秒");
   html("budget",draft.map(v=>'<i style="background:'+color[v.role]+';width:'+v.count/60*100+'%"></i>').join(""));
   presetButtons.forEach((b,i)=>b.className=i===picked?"on":"");

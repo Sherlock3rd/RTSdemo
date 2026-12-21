@@ -94,8 +94,9 @@ function create(list=kit(),scenario=0,seed=nextSeed()){
   const error=validate(list);if(error)throw new Error(error);
   const s={tick:0,seed,scenario,quest:0,stars:[false,false,false],winner:null,reason:"",units:[],groups:[],players:[],teams:[],log:[],buildings:[],fx:[],shots:[],
     flags:lanes.map((name,i)=>({name,id:i,x:positions[i][0],z:positions[i][1],owner:-1,value:0,counts:[0,0]}))};
+  const coverEngineering=!list.some(q=>q.role===3);
   for(let side=0;side<2;side++){
-    const team={side,...strategy.setup(seed,side),players:[],units:[],groups:[],initial:160,stock:160,income:0,spent:0,score:0,priority:1,issued:-100,
+    const team={side,...strategy.setup(seed,side,coverEngineering),players:[],units:[],groups:[],initial:160,stock:160,income:0,spent:0,score:0,priority:1,issued:-100,
       calls:0,order:"出征",recovered:0,dispatches:0,evacuated:0,assist:null,supplyReady:0,supplyCost:0};
     s.teams.push(team);
     for(let n=0;n<5;n++){

@@ -442,3 +442,7 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 #workInfo b{color:var(--gold)}#workInfo small{color:var(--sea);font-size:11px}
 #workInfo small:empty{display:none}
 @media(max-width:760px){#workInfo{font-size:10px;line-height:1.4}#workInfo small{font-size:10px}}
+
+#aiWorks{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px;padding:6px 5px;background:#132c2a;color:#e5e6d6;font-size:12px;border-radius:4px}
+#aiWorks b{color:var(--sea)}
+@media(max-width:390px){#aiWorks{font-size:11px;padding-inline:2px}}

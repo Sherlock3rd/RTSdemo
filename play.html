@@ -447,6 +447,10 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 #workInfo small:empty{display:none}
 @media(max-width:760px){#workInfo{font-size:10px;line-height:1.4}#workInfo small{font-size:10px}}
 
+#aiWorks{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:3px;padding:6px 5px;background:#132c2a;color:#e5e6d6;font-size:12px;border-radius:4px}
+#aiWorks b{color:var(--sea)}
+@media(max-width:390px){#aiWorks{font-size:11px;padding-inline:2px}}
+
 </style></head>
 <body>
 <main id="game" class="setup">
@@ -477,6 +481,7 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 <div class="tabs" id="modes"></div><div id="explain"></div>
 </div>
 <div class="row"><label for="scenario">战况</label><select id="scenario"><option>五点争夺</option><option>北线争夺</option><option>南林驰援</option></select></div>
+<div id="aiWorks" aria-live="polite" hidden></div>
 <div id="compactMatch"></div><div id="deployRow"><button id="reroll" title="更换双方战略和领主分工">换一局 ↻</button><button class="primary" id="start">进入战场　→</button></div>
 </section>
 <div class="lobby quest card"><small class="eyebrow" id="campaign"></small><h2>松风原</h2><canvas id="scout" width="760" height="428"></canvas>
@@ -543,6 +548,7 @@ main[data-input=target] #flash,main[data-input=move] #flash{top:178px;bottom:aut
 <p>试试「三军协同」。用一队盾阵保护三队弓兵，二队按 M 绕到敌侧后，再右键点敌人发动冲锋。金圈表示正在列队或突进。</p>
 <p>你是蓝盟领主霜狼。鼠标悬停可看个人名字。远景按领主合并名牌，近景逐人显示名字和生命条。N 切换自动、逐人和隐藏。点任意士兵看其个人行为树，B 查看所选队的士兵。用左右箭头按钮切换同队成员，点「跟拍此人」近看。观察他人不会取得控制权。</p>
 <h3>工程队与伤员</h3>
+<p>若出征队列中没有工程兵，三名 AI 队友会各带 20 名工程兵，分别负责医疗站、防御塔和投石车。建设仍消耗同盟建材。</p>
 <p>选择「工程营」同时体验三类设施。点自己建筑上的血条或按 1、2、3 选队。蓝盟绿条、赤盟红条。下方显示在岗人数、进度和护卫。选中设施可查看覆盖圈。</p>
 <p>防御塔耐久 800，驻塔工程兵维持守备。射程 19，敌军离开塔区后，范围内的溃兵加快恢复士气。</p>
 <p>投石车耐久 150，射程 14–74。按 M 一键转场，先拆解后移动，到达自动部署。也可单点拆解，收起后按 M 移动，再点原地部署。满员拆解 5 秒、部署 12 秒。人员减少时，移动、拆建和装填都会变慢。</p>
@@ -684,9 +690,11 @@ function createStrategy(dist){
     for(let i=a.length-1;i>0;i--){const j=r(i+1);[a[j],a[i]]=[a[i],a[j]];}
     return a;
   }
-  function setup(seed,side){
+  function setup(seed,side,coverEngineering=false){
     const r=rng(seed^Math.imul(side+1,0x19bd42));
-    const style=r(4),wing=2*r(2),pool=shuffle([1,2,3,4],r);
+    // 玩家未派工程队时，盟友的步弓编制改用带医疗站的均衡队。
+    // 保留另两名领主的防御塔和投石车，不增兵、不额外抽取随机数。
+    const style=r(4),wing=2*r(2),pool=shuffle([!side&&coverEngineering?0:1,2,3,4],r);
     const roles=shuffle([0,1,2,3,4],r);
     return {style,strategy:styles[style],wing,profiles:roles.map((type,n)=>({
       type,title:!side&&!n?"领主":temper[type],lineup:n?pool[n-1]:0,
@@ -1651,8 +1659,9 @@ function create(list=kit(),scenario=0,seed=nextSeed()){
   const error=validate(list);if(error)throw new Error(error);
   const s={tick:0,seed,scenario,quest:0,stars:[false,false,false],winner:null,reason:"",units:[],groups:[],players:[],teams:[],log:[],buildings:[],fx:[],shots:[],
     flags:lanes.map((name,i)=>({name,id:i,x:positions[i][0],z:positions[i][1],owner:-1,value:0,counts:[0,0]}))};
+  const coverEngineering=!list.some(q=>q.role===3);
   for(let side=0;side<2;side++){
-    const team={side,...strategy.setup(seed,side),players:[],units:[],groups:[],initial:160,stock:160,income:0,spent:0,score:0,priority:1,issued:-100,
+    const team={side,...strategy.setup(seed,side,coverEngineering),players:[],units:[],groups:[],initial:160,stock:160,income:0,spent:0,score:0,priority:1,issued:-100,
       calls:0,order:"出征",recovered:0,dispatches:0,evacuated:0,assist:null,supplyReady:0,supplyCost:0};
     s.teams.push(team);
     for(let n=0;n<5;n++){
@@ -3398,6 +3407,10 @@ function editor(){
   txt("blueStyle","蓝盟 · "+s.teams[0].strategy);
   txt("redStyle","赤盟 · "+s.teams[1].strategy);
   txt("compactMatch",s.teams[0].strategy+"　对阵　"+s.teams[1].strategy);
+  const engineers=s.teams[0].groups.filter(g=>g.role===3);
+  $("aiWorks").hidden=engineers.some(g=>!g.p.id);
+  if(!$("aiWorks").hidden)html("aiWorks","<b>AI 工程</b>"+engineers.sort((a,b)=>a.mode-b.mode)
+    .map(g=>"<span>"+g.p.name+" · "+choice(g)[0]+"</span>").join(""));
   txt("used",sum());txt("reserve",left+" 人留营 · 间隔 2.4 秒");
   html("budget",draft.map(v=>'<i style="background:'+color[v.role]+';width:'+v.count/60*100+'%"></i>').join(""));
   presetButtons.forEach((b,i)=>b.className=i===picked?"on":"");

@@ -64,7 +64,9 @@ test("医疗站派既有工程兵救援，经历接应、拖带、站内治疗�
     a.equal(s.units.length,600);
   }
   a.ok(patient&&patient.returned>0);a.equal(stages.size,3);a.ok(t.dispatches*3>=t.evacuated&&t.evacuated>=t.recovered&&t.recovered>0);
-  const plain=fixture(M.kit(1));run(plain,50);a.equal(plain.teams[0].recovered,0);
+  const plain=fixture(M.kit(1));run(plain,65);
+  a.ok(plain.teams[0].recovered>0);a.equal(plain.players[0].saved,0);
+  a.equal(plain.teams[0].players.slice(1).reduce((n,p)=>n+p.saved,0),plain.teams[0].recovered);
 });
 test("同一编制在不同敌方指挥下出现反转，结算冻结",()=>{
   for(const scenario of [0,2]){

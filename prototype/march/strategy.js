@@ -15,9 +15,11 @@ function createStrategy(dist){
     for(let i=a.length-1;i>0;i--){const j=r(i+1);[a[j],a[i]]=[a[i],a[j]];}
     return a;
   }
-  function setup(seed,side){
+  function setup(seed,side,coverEngineering=false){
     const r=rng(seed^Math.imul(side+1,0x19bd42));
-    const style=r(4),wing=2*r(2),pool=shuffle([1,2,3,4],r);
+    // 玩家未派工程队时，盟友的步弓编制改用带医疗站的均衡队。
+    // 保留另两名领主的防御塔和投石车，不增兵、不额外抽取随机数。
+    const style=r(4),wing=2*r(2),pool=shuffle([!side&&coverEngineering?0:1,2,3,4],r);
     const roles=shuffle([0,1,2,3,4],r);
     return {style,strategy:styles[style],wing,profiles:roles.map((type,n)=>({
       type,title:!side&&!n?"领主":temper[type],lineup:n?pool[n-1]:0,
